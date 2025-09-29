@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizArchitectCaseMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizArchitectCase" id="BizArchitectCaseResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="caseNo"    column="case_no"    />
+        <result property="caseName"    column="case_name"    />
+        <result property="layout"    column="layout"    />
+        <result property="layoutName"    column="layout_name"    />
+        <result property="area"    column="area"    />
+        <result property="decorationStyle"    column="decoration_style"    />
+        <result property="mainMaterialCost"    column="main_material_cost"    />
+        <result property="auxiliaryMaterialCost"    column="auxiliary_material_cost"    />
+        <result property="laborMaterialCost"    column="labor_material_cost"    />
+        <result property="status"    column="status"    />
+        <result property="views"    column="views"    />
+        <result property="shareCount"    column="share_count"    />
+        <result property="showFlag"    column="show_flag"    />
+        <result property="platformCaseFlag"    column="platform_case_flag"    />
+        <result property="auditOpinion"    column="audit_opinion"    />
+        <result property="beforeDecorImages"    column="before_decor_images"    />
+        <result property="afterDecorImages"    column="after_decor_images"    />
+        <result property="architectUserId"    column="architect_user_id"    />
+        <result property="auditBy"    column="audit_by"    />
+        <result property="decorationType"    column="decoration_type"    />
+        <result property="elevatorFlag"    column="elevator_flag"    />
+        <result property="architectName"    column="architect_name"    />
+        <result property="architectAvatar"    column="architect_avatar"    />
+        <result property="workingYear"    column="working_year"    />
+        <result property="projectCount"    column="project_count"    />
+        <result property="bedroomsNumber"    column="bedrooms_number"    />
+        <result property="totalCost"    column="total_cost"    />
+    </resultMap>
+
+    <sql id="selectBizArchitectCaseVo">
+        select a.id, a.create_time, a.create_by, a.update_time, a.update_by, a.del_flag, a.case_no, a.case_name, a.layout, a.area, a.decoration_style, a.main_material_cost, a.auxiliary_material_cost, a.labor_material_cost, a.status, a.views, a.share_count, a.show_flag, a.platform_case_flag, a.audit_opinion, a.before_decor_images, a.after_decor_images, a.architect_user_id, u.nick_name as architect_name, a.audit_by, a.decoration_type, a.elevator_flag, a.layout_name, a.bedrooms_number, a.total_cost from biz_architect_case a
+        left join sys_user u on u.user_id = a.architect_user_id
+    </sql>
+
+    <select id="selectBizArchitectCaseList"  resultMap="BizArchitectCaseResult">
+        <include refid="selectBizArchitectCaseVo"/>
+        <where>
+            a.del_flag='0'
+            <if test="caseNo != null  and caseNo != ''"> and a.case_no = #{caseNo}</if>
+            <if test="caseName != null  and caseName != ''"> and a.case_name like concat('%', #{caseName}, '%')</if>
+            <if test="layout != null  and layout != ''"> and a.layout = #{layout}</if>
+            <if test="area != null "> and a.area = #{area}</if>
+            <if test="decorationStyle != null  and decorationStyle != ''"> and a.decoration_style = #{decorationStyle}</if>
+            <if test="mainMaterialCost != null "> and a.main_material_cost = #{mainMaterialCost}</if>
+            <if test="auxiliaryMaterialCost != null "> and a.auxiliary_material_cost = #{auxiliaryMaterialCost}</if>
+            <if test="laborMaterialCost != null "> and a.labor_material_cost = #{laborMaterialCost}</if>
+            <if test="status != null  and status != ''"> and a.status = #{status}</if>
+            <if test="views != null "> and a.views = #{views}</if>
+            <if test="shareCount != null "> and a.share_count = #{shareCount}</if>
+            <if test="showFlag != null  and showFlag != ''"> and a.show_flag = #{showFlag}</if>
+            <if test="platformCaseFlag != null  and platformCaseFlag != ''"> and a.platform_case_flag = #{platformCaseFlag}</if>
+            <if test="auditOpinion != null  and auditOpinion != ''"> and a.audit_opinion = #{auditOpinion}</if>
+            <if test="beforeDecorImages != null  and beforeDecorImages != ''"> and a.before_decor_images = #{beforeDecorImages}</if>
+            <if test="afterDecorImages != null  and afterDecorImages != ''"> and a.after_decor_images = #{afterDecorImages}</if>
+            <if test="architectUserId != null "> and a.architect_user_id = #{architectUserId}</if>
+            <if test="architectName != null "> and u.nick_name like concat('%',#{architectName},'%')</if>
+            <if test="decorationType != null  and decorationType != ''"> and a.decoration_type = #{decorationType}</if>
+            <if test="elevatorFlag != null  and elevatorFlag != ''"> and a.elevator_flag = #{elevatorFlag}</if>
+            <if test="statusList!=null and statusList.size>0">
+                <foreach collection="statusList" open=" and a.status in( " close=")" separator="," item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="getBizArchitectCaseList"  resultMap="BizArchitectCaseResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.case_no,
+        t1.case_name,
+        t1.layout,
+        t1.layout_name,
+        t1.area,
+        t1.decoration_style,
+        t1.main_material_cost,
+        t1.auxiliary_material_cost,
+        t1.labor_material_cost,
+        t1.status,
+        t1.views,
+        t1.share_count,
+        t1.show_flag,
+        t1.platform_case_flag,
+        t1.audit_opinion,
+        t1.before_decor_images,
+        t1.after_decor_images,
+        t1.architect_user_id,
+        t1.audit_by,
+        t1.decoration_type,
+        t1.elevator_flag,
+        t1.bedrooms_number,
+        t1.total_cost,
+        t2.nick_name as architect_name
+        from
+        biz_architect_case t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <where>
+            and t1.del_flag='0'
+            <if test="caseNo != null  and caseNo != ''"> and t1.case_no = #{caseNo}</if>
+            <if test="caseName != null  and caseName != ''"> and t1.case_name like concat('%', #{caseName}, '%')</if>
+            <if test="layout != null  and layout != ''"> and t1.layout = #{layout}</if>
+            <if test="area != null "> and t1.area = #{area}</if>
+            <if test="decorationStyle != null  and decorationStyle != ''"> and t1.decoration_style = #{decorationStyle}</if>
+            <if test="mainMaterialCost != null "> and t1.main_material_cost = #{mainMaterialCost}</if>
+            <if test="auxiliaryMaterialCost != null "> and t1.auxiliary_material_cost = #{auxiliaryMaterialCost}</if>
+            <if test="laborMaterialCost != null "> and t1.labor_material_cost = #{laborMaterialCost}</if>
+            <if test="status != null  and status != ''"> and t1.status = #{status}</if>
+            <if test="views != null "> and t1.views = #{views}</if>
+            <if test="shareCount != null "> and t1.share_count = #{shareCount}</if>
+            <if test="showFlag != null  and showFlag != ''"> and t1.show_flag = #{showFlag}</if>
+            <if test="platformCaseFlag != null  and platformCaseFlag != ''"> and t1.platform_case_flag = #{platformCaseFlag}</if>
+            <if test="auditOpinion != null  and auditOpinion != ''"> and t1.audit_opinion = #{auditOpinion}</if>
+            <if test="beforeDecorImages != null  and beforeDecorImages != ''"> and t1.before_decor_images = #{beforeDecorImages}</if>
+            <if test="afterDecorImages != null  and afterDecorImages != ''"> and t1.after_decor_images = #{afterDecorImages}</if>
+            <if test="architectUserId != null "> and t1.architect_user_id = #{architectUserId}</if>
+            <if test="decorationType != null  and decorationType != ''"> and t1.decoration_type = #{decorationType}</if>
+            <if test="elevatorFlag != null  and elevatorFlag != ''"> and t1.elevator_flag = #{elevatorFlag}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectBizArchitectCaseById"  resultMap="BizArchitectCaseResult">
+        <include refid="selectBizArchitectCaseVo"/>
+        where a.id = #{id}
+    </select>
+
+    <select id="getBizArchitectCaseById"  resultMap="BizArchitectCaseResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.case_no,
+        t1.case_name,
+        t1.layout,
+        t1.layout_name,
+        t1.area,
+        t1.decoration_style,
+        t1.main_material_cost,
+        t1.auxiliary_material_cost,
+        t1.labor_material_cost,
+        t1.status,
+        t1.views,
+        t1.share_count,
+        t1.show_flag,
+        t1.platform_case_flag,
+        t1.audit_opinion,
+        t1.before_decor_images,
+        t1.after_decor_images,
+        t1.architect_user_id,
+        t1.audit_by,
+        t1.decoration_type,
+        t1.elevator_flag,
+        t1.bedrooms_number,
+        t1.total_cost,
+        t2.nick_name as architect_name,
+        t2.avatar as architect_avatar,
+        t2.working_year,
+        (select count(id) from biz_architect_case where del_flag='0' and show_flag = '1' and architect_user_id = t1.architect_user_id) as project_count
+        <if test="clientId!=null">
+        ,(case when c.id is null then '0' else '1' end) as collectFlag
+        </if>
+        from
+        biz_architect_case t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <if test="clientId!=null">
+            left join wx_client_collect_record c on
+            t1.architect_user_id = c.user_id and c.`type` = '2' and c.client_id=#{clientId} and c.del_flag = '0'
+        </if>
+        where
+            t1.id = #{id}
+    </select>
+
+    <select id="myCaseStatistics" resultType="com.soft863.biz.domain.response.MyArchitectCaseStatistics">
+        select
+            count(id) as caseCount,
+            count(case when show_flag='1' then 1 end) as platformCaseCount
+        from biz_architect_case
+        where del_flag=0 and architect_user_id=#{userId}
+    </select>
+    <select id="selectCountByData" resultType="java.lang.Long">
+        select
+            count(id)
+        from biz_architect_case
+        where create_time >= #{startDate} and create_time &lt; #{endDate}
+    </select>
+
+    <select id="fitmentCaseList" resultMap="BizArchitectCaseResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.case_no,
+        t1.case_name,
+        t1.layout,
+        t1.layout_name,
+        t1.area,
+        t1.decoration_style,
+        t1.status,
+        t1.views,
+        t1.share_count,
+        t1.show_flag,
+        t1.platform_case_flag,
+        t1.audit_opinion,
+        t1.before_decor_images,
+        t1.after_decor_images,
+        t1.architect_user_id,
+        t1.audit_by,
+        t1.decoration_type,
+        t1.elevator_flag,
+        t1.bedrooms_number,
+        t1.total_cost,
+        t2.nick_name as architect_name,
+        t2.avatar as architect_avatar
+        from
+        biz_architect_case t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <where>
+            and t1.del_flag='0' and t1.platform_case_flag='1'
+            <if test="decorationStyle != null  and decorationStyle != ''"> and t1.decoration_style = #{decorationStyle}</if>
+            <if test="decorationType != null  and decorationType != ''"> and t1.decoration_type = #{decorationType}</if>
+            <if test="elevatorFlag != null  and elevatorFlag != ''"> and t1.elevator_flag = #{elevatorFlag}</if>
+            <if test="areaMin!=null"> and t1.area >= #{areaMin} </if>
+            <if test="areaMax!=null"> and t1.area &lt; #{areaMax} </if>
+            <if test="totalCostMin!=null"> and t1.total_cost >= #{totalCostMin} </if>
+            <if test="totalCostMax!=null"> and t1.total_cost &lt;= #{totalCostMax} </if>
+            <if test="bedroomsNumber!=null"> and t1.bedrooms_number= #{bedroomsNumber} </if>
+            <if test="bedroomsNumberMin!=null"> and t1.bedrooms_number &lt;= #{bedroomsNumberMin} </if>
+        </where>
+        order by id desc
+    </select>
+
+    <insert id="insertBizArchitectCase"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_architect_case
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="caseNo != null">case_no,</if>
+            <if test="caseName != null">case_name,</if>
+            <if test="layout != null">layout,</if>
+            <if test="area != null">area,</if>
+            <if test="decorationStyle != null">decoration_style,</if>
+            <if test="mainMaterialCost != null">main_material_cost,</if>
+            <if test="auxiliaryMaterialCost != null">auxiliary_material_cost,</if>
+            <if test="laborMaterialCost != null">labor_material_cost,</if>
+            <if test="status != null">status,</if>
+            <if test="views != null">views,</if>
+            <if test="shareCount != null">share_count,</if>
+            <if test="showFlag != null">show_flag,</if>
+            <if test="platformCaseFlag != null">platform_case_flag,</if>
+            <if test="auditOpinion != null">audit_opinion,</if>
+            <if test="beforeDecorImages != null">before_decor_images,</if>
+            <if test="afterDecorImages != null">after_decor_images,</if>
+            <if test="architectUserId != null">architect_user_id,</if>
+            <if test="auditBy != null">audit_by,</if>
+            <if test="decorationType != null">decoration_type,</if>
+            <if test="elevatorFlag != null">elevator_flag,</if>
+            <if test="layoutName != null">layout_name,</if>
+            <if test="bedroomsNumber != null">bedrooms_number,</if>
+            <if test="totalCost != null">total_cost,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="caseNo != null">#{caseNo},</if>
+            <if test="caseName != null">#{caseName},</if>
+            <if test="layout != null">#{layout},</if>
+            <if test="area != null">#{area},</if>
+            <if test="decorationStyle != null">#{decorationStyle},</if>
+            <if test="mainMaterialCost != null">#{mainMaterialCost},</if>
+            <if test="auxiliaryMaterialCost != null">#{auxiliaryMaterialCost},</if>
+            <if test="laborMaterialCost != null">#{laborMaterialCost},</if>
+            <if test="status != null">#{status},</if>
+            <if test="views != null">#{views},</if>
+            <if test="shareCount != null">#{shareCount},</if>
+            <if test="showFlag != null">#{showFlag},</if>
+            <if test="platformCaseFlag != null">#{platformCaseFlag},</if>
+            <if test="auditOpinion != null">#{auditOpinion},</if>
+            <if test="beforeDecorImages != null">#{beforeDecorImages},</if>
+            <if test="afterDecorImages != null">#{afterDecorImages},</if>
+            <if test="architectUserId != null">#{architectUserId},</if>
+            <if test="auditBy != null">#{auditBy},</if>
+            <if test="decorationType != null">#{decorationType},</if>
+            <if test="elevatorFlag != null">#{elevatorFlag},</if>
+            <if test="layoutName != null">#{layoutName},</if>
+            <if test="bedroomsNumber != null">#{bedroomsNumber},</if>
+            <if test="totalCost != null">#{totalCost},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizArchitectCase" >
+        update biz_architect_case
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="caseNo != null">case_no = #{caseNo},</if>
+            <if test="caseName != null">case_name = #{caseName},</if>
+            <if test="layout != null">layout = #{layout},</if>
+            <if test="area != null">area = #{area},</if>
+            <if test="decorationStyle != null">decoration_style = #{decorationStyle},</if>
+            <if test="mainMaterialCost != null">main_material_cost = #{mainMaterialCost},</if>
+            <if test="auxiliaryMaterialCost != null">auxiliary_material_cost = #{auxiliaryMaterialCost},</if>
+            <if test="laborMaterialCost != null">labor_material_cost = #{laborMaterialCost},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="views != null">views = #{views},</if>
+            <if test="shareCount != null">share_count = #{shareCount},</if>
+            <if test="showFlag != null">show_flag = #{showFlag},</if>
+            <if test="platformCaseFlag != null">platform_case_flag = #{platformCaseFlag},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            <if test="beforeDecorImages != null">before_decor_images = #{beforeDecorImages},</if>
+            <if test="afterDecorImages != null">after_decor_images = #{afterDecorImages},</if>
+            <if test="architectUserId != null">architect_user_id = #{architectUserId},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+            <if test="decorationType != null">decoration_type = #{decorationType},</if>
+            <if test="elevatorFlag != null">elevator_flag = #{elevatorFlag},</if>
+            <if test="layoutName != null">layout_name = #{layoutName},</if>
+            <if test="bedroomsNumber != null">bedrooms_number = #{bedroomsNumber},</if>
+            <if test="totalCost != null">total_cost = #{totalCost},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizArchitectCaseById" >
+        delete from biz_architect_case where id = #{id}
+    </delete>
+
+
+    <update id="deleteBizArchitectCaseByIds" parameterType="String">
+        update biz_architect_case set del_flag = '1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="incrementViews">
+        update biz_architect_case set views = views + 1 where id = #{id}
+    </update>
+</mapper>

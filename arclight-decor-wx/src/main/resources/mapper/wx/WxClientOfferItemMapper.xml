@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxClientOfferItemMapper">
+    
+    <resultMap type="WxClientOfferItem" id="WxClientOfferItemResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="mainQuantity"    column="main_quantity"    />
+        <result property="auxiliaryQuantity"    column="auxiliary_quantity"    />
+        <result property="labourQuantity"    column="labour_quantity"    />
+        <result property="totalQuantity"    column="total_quantity"    />
+        <result property="offerId"    column="offer_id"    />
+    </resultMap>
+
+    <sql id="selectWxClientOfferItemVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, item, materials, main_quantity,
+        auxiliary_quantity, labour_quantity, total_quantity,offer_id from wx_client_offer_item
+    </sql>
+
+    <select id="selectWxClientOfferItemList" parameterType="WxClientOfferItem" resultMap="WxClientOfferItemResult">
+        <include refid="selectWxClientOfferItemVo"/>
+        <where>  del_flag = 0
+            <if test="item != null  and item != ''"> and item = #{item}</if>
+            <if test="materials != null  and materials != ''"> and materials = #{materials}</if>
+            <if test="mainQuantity != null "> and main_quantity = #{mainQuantity}</if>
+            <if test="auxiliaryQuantity != null "> and auxiliary_quantity = #{auxiliaryQuantity}</if>
+            <if test="labourQuantity != null "> and labour_quantity = #{labourQuantity}</if>
+            <if test="totalQuantity != null "> and total_quantity = #{totalQuantity}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxClientOfferItemById" parameterType="Long" resultMap="WxClientOfferItemResult">
+        <include refid="selectWxClientOfferItemVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxClientOfferItem" parameterType="WxClientOfferItem" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_client_offer_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="mainQuantity != null">main_quantity,</if>
+            <if test="auxiliaryQuantity != null">auxiliary_quantity,</if>
+            <if test="labourQuantity != null">labour_quantity,</if>
+            <if test="totalQuantity != null">total_quantity,</if>
+            <if test="offerId != null">offer_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="mainQuantity != null">#{mainQuantity},</if>
+            <if test="auxiliaryQuantity != null">#{auxiliaryQuantity},</if>
+            <if test="labourQuantity != null">#{labourQuantity},</if>
+            <if test="totalQuantity != null">#{totalQuantity},</if>
+            <if test="offerId != null">#{offerId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxClientOfferItem" parameterType="WxClientOfferItem">
+        update wx_client_offer_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="mainQuantity != null">main_quantity = #{mainQuantity},</if>
+            <if test="auxiliaryQuantity != null">auxiliary_quantity = #{auxiliaryQuantity},</if>
+            <if test="labourQuantity != null">labour_quantity = #{labourQuantity},</if>
+            <if test="totalQuantity != null">total_quantity = #{totalQuantity},</if>
+            <if test="offerId != null">offer_id = #{offerId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxClientOfferItemById" parameterType="Long">
+        delete from wx_client_offer_item where id = #{id}
+    </delete>
+
+    <delete id="deleteWxClientOfferItemByIds" parameterType="String">
+        delete from wx_client_offer_item where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="addBatchItem">
+        insert into wx_client_offer_item(create_time, create_by, update_time, update_by,  item, materials,
+        main_quantity,auxiliary_quantity, labour_quantity, total_quantity,offer_id)
+        values
+        <foreach collection="itemList" item="item" separator=",">
+            (
+            #{item.createTime}, #{item.createBy}, #{item.updateTime}, #{item.updateBy}, #{item.item}, #{item.materials},
+            #{item.mainQuantity}, #{item.auxiliaryQuantity}, #{item.labourQuantity}, #{item.totalQuantity},#{item.offerId}
+            )
+        </foreach>
+    </insert>
+
+    <!--查询已报价的记录-->
+    <select id="getItemRecordList" resultMap="WxClientOfferItemResult">
+        <include refid="selectWxClientOfferItemVo"/>
+        <where>  del_flag = 0
+            <if test="offerId != null"> and offer_id = #{offerId}</if>
+        </where>
+        order by item
+    </select>
+
+    <select id="getAllSum" resultType="java.lang.Double">
+        select ifnull((sum(main_quantity)+sum(auxiliary_quantity)+sum(labour_quantity)),0) as sums from wx_client_offer_item
+        <where>  del_flag = 0
+            <if test="offerId != null"> and offer_id = #{offerId}</if>
+        </where>
+    </select>
+
+    <!--查询各类目的人工、主材、辅材的统计-->
+    <select id="getItemSetSumList" resultType="com.soft863.wx.domain.vo.WxClientOfferItemVO">
+        select a.item,sum(ifnull(a.tatalManual, 0)) as labourQuantity,sum(ifnull(b.tatalMain, 0)) as mainQuantity,sum(ifnull(c.tatalAuxiliary, 0)) as auxiliaryQuantity from (select s.item,sum(ifnull(s.manual_price, 0)) as tatalManual from biz_offer_item_set s
+        left join biz_offer_house_set h on s.house_id = h.id
+        left join biz_offer_rule_rough_detail b on h.id = b.set_id
+        left join biz_offer_rule_rough a on a.id = b.rough_id
+        where h.del_flag = 0 and s.del_flag = 0 and a.del_flag = 0 and b.del_flag = 0
+        <if test="tate != null">
+            and a.begin_rate <![CDATA[ <= ]]> #{tate} and a.end_rate >= #{tate}
+        </if>
+        <if test="fitmentType != null and fitmentType != ''">
+            and a.fitment_type = #{fitmentType}
+        </if>
+        <if test="restNum != null">
+            and a.rest_num = #{restNum}
+        </if>
+        <if test="balconyNum != null">
+            and a.balcony_num = #{balconyNum}
+        </if>
+        <if test="bedroomNum != null">
+            and a.bedroom_num = #{bedroomNum}
+        </if>
+        and s.is_main = 2
+        group by item
+        union
+        select s.item,sum(ifnull(s.manual_price, 0)) as tatalManual from biz_offer_item_set s
+        where s.del_flag = 0 and s.is_main = 2
+        <if test="houseIds != null and houseIds != ''">
+            and s.house_id in (${houseIds})
+        </if> group by item
+        ) a left join
+        (select s.item,sum(ifnull(s.material_price, 0)) as tatalMain from biz_offer_item_set s
+        left join biz_offer_house_set h on s.house_id = h.id
+        left join biz_offer_rule_rough_detail b on h.id = b.set_id
+        left join biz_offer_rule_rough a on a.id = b.rough_id
+        where h.del_flag = 0 and s.del_flag = 0 and a.del_flag = 0 and b.del_flag = 0
+        <if test="tate != null">
+            and a.begin_rate <![CDATA[ <= ]]> #{tate} and a.end_rate >= #{tate}
+        </if>
+        <if test="fitmentType != null and fitmentType != ''">
+            and a.fitment_type = #{fitmentType}
+        </if>
+        <if test="restNum != null">
+            and a.rest_num = #{restNum}
+        </if>
+        <if test="balconyNum != null">
+            and a.balcony_num = #{balconyNum}
+        </if>
+        <if test="bedroomNum != null">
+            and a.bedroom_num = #{bedroomNum}
+        </if>
+        and s.is_main = 1
+        group by item
+        union
+        select s.item,sum(ifnull(s.material_price, 0)) as tatalMain from biz_offer_item_set s
+        where s.del_flag = 0 and s.is_main = 1
+        <if test="houseIds != null and houseIds != ''">
+            and s.house_id in (${houseIds})
+        </if>
+        group by item
+        ) b on a.item = b.item
+        left join
+        (select s.item,sum(ifnull(s.material_price, 0)) as tatalAuxiliary from biz_offer_item_set s
+        left join biz_offer_house_set h on s.house_id = h.id
+        left join biz_offer_rule_rough_detail b on h.id = b.set_id
+        left join biz_offer_rule_rough a on a.id = b.rough_id
+        where h.del_flag = 0 and s.del_flag = 0 and a.del_flag = 0 and b.del_flag = 0
+        <if test="tate != null">
+            and a.begin_rate <![CDATA[ <= ]]> #{tate} and a.end_rate >= #{tate}
+        </if>
+        <if test="fitmentType != null and fitmentType != ''">
+            and a.fitment_type = #{fitmentType}
+        </if>
+        <if test="restNum != null">
+            and a.rest_num = #{restNum}
+        </if>
+        <if test="balconyNum != null">
+            and a.balcony_num = #{balconyNum}
+        </if>
+        <if test="bedroomNum != null">
+            and a.bedroom_num = #{bedroomNum}
+        </if>
+        and s.is_main = 0
+        group by item
+        union
+        select s.item,sum(ifnull(s.material_price, 0)) as tatalAuxiliary from biz_offer_item_set s
+        where s.del_flag = 0 and s.is_main = 0
+        <if test="houseIds != null and houseIds != ''">
+            and s.house_id in (${houseIds})
+        </if>
+        group by item) c on c.item = a.item
+        group by a.item
+        order by a.item
+    </select>
+
+    <select id="getOfferItemSumList" resultType="com.soft863.wx.domain.vo.WxClientOfferItemVO">
+        select d.item,ifnull(c.labourQuantity,0) as labourQuantity,ifnull(b.mainQuantity,0) as mainQuantity,ifnull(a.tatalAuxiliary,0) as auxiliaryQuantity from wx_client_offer_item_detail d left join
+        (select d.item,sum(ifnull(d.material_price, 0)) as tatalAuxiliary from wx_client_offer_item_detail d
+        where d.del_flag = 0 and d.offer_id = #{offerId} and d.is_main = 0
+        group by d.item) a on a.item = d.item
+        left join (select d.item,sum(ifnull(d.material_price, 0)) as mainQuantity from wx_client_offer_item_detail d
+        where d.del_flag = 0 and d.offer_id = #{offerId} and d.is_main = 1
+        group by d.item) b on b.item = d.item
+        left join (select d.item,sum(ifnull(d.manual_price, 0)) as labourQuantity from wx_client_offer_item_detail d
+        where d.del_flag = 0 and d.offer_id = #{offerId} and d.is_main = 2
+        group by d.item) c on c.item = d.item
+        group by d.item,a.tatalAuxiliary,b.mainQuantity,c.labourQuantity
+        order by d.item
+    </select>
+</mapper>

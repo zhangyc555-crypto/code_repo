@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBehaviorProductDealStaisticsMapper">
+    
+    <resultMap type="BizBehaviorProductDealStaistics" id="BizBehaviorProductDealStaisticsResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="dealQuantity"    column="deal_quantity"    />
+    </resultMap>
+
+    <sql id="selectBizBehaviorProductDealStaisticsVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, deal_quantity from biz_behavior_product_deal_staistics
+    </sql>
+
+    <select id="selectBizBehaviorProductDealStaisticsList" parameterType="BizBehaviorProductDealStaistics" resultMap="BizBehaviorProductDealStaisticsResult">
+        <include refid="selectBizBehaviorProductDealStaisticsVo"/>
+        <where>  
+            <if test="dealQuantity != null "> and deal_quantity = #{dealQuantity}</if>
+        </where>
+    </select>
+    
+    <insert id="insertBizBehaviorProductDealStaistics" parameterType="BizBehaviorProductDealStaistics" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_behavior_product_deal_staistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="dealQuantity != null">deal_quantity,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="dealQuantity != null">#{dealQuantity},</if>
+         </trim>
+    </insert>
+
+</mapper>

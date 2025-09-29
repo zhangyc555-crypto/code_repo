@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizShoppingCartMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizShoppingCart" id="BizShoppingCartResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="productName"    column="product_name"    />
+        <result property="brand"    column="brand"    />
+        <result property="price"    column="price"    />
+        <result property="specification"    column="specification"    />
+        <result property="model"    column="model"    />
+        <result property="productPackage"    column="product_package"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectBizShoppingCartVo">
+        select id, del_flag, create_by, create_time, update_by, update_time,  client_id, product_id, product_count from biz_shopping_cart
+    </sql>
+
+    <select id="selectBizShoppingCartList"  resultMap="BizShoppingCartResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.client_id,
+        t1.product_id,
+        t1.product_count,
+        t2.product_name,
+        t2.brand,
+        t2.model,
+        t2.price,
+        t2.specification,
+        t2.product_package,
+        t2.image_url,
+        (case when t2.id is null then '0' else '1' end) status
+        from
+        biz_shopping_cart t1
+        left join biz_product t2 on t1.product_id = t2.id and t2.del_flag = '0' and t2.status = '1'
+        <where>
+            and t1.del_flag = '0'
+            <if test="clientId != null "> and t1.client_id = #{clientId}</if>
+            <if test="idList!=null and idList.size>0">
+                <foreach item="id" collection="idList" open=" and t1.id in(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getList"  resultMap="BizShoppingCartResult">
+        <include refid="selectBizShoppingCartVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="clientId != null "> and client_id = #{clientId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+        </where>
+    </select>
+
+    <select id="selectListByIdList"  resultMap="BizShoppingCartResult">
+        <include refid="selectBizShoppingCartVo"/>
+        <where>
+            and del_flag = '0'
+           <foreach item="id" collection="idList" open=" and id in(" separator="," close=")">
+               #{id}
+           </foreach>
+        </where>
+    </select>
+
+    <select id="selectBizShoppingCartById"  resultMap="BizShoppingCartResult">
+        <include refid="selectBizShoppingCartVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectShoppingCartProductCount" resultType="java.lang.Long">
+        select count(id) from biz_shopping_cart where client_id = #{clientId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBizShoppingCart"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_shopping_cart
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productCount != null">product_count,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productCount != null">#{productCount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizShoppingCart" >
+        update biz_shopping_cart
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteBizShoppingCartById" >
+        update biz_shopping_cart set del_flag = '1' where id = #{id}
+    </update>
+
+    <update id="deleteBizShoppingCartByIds" parameterType="String">
+        update biz_shopping_cart set del_flag = '1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProjectPlaneMapper">
+    
+    <resultMap type="BizProjectPlane" id="BizProjectPlaneResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="url"    column="url"    />
+    </resultMap>
+
+    <sql id="selectBizProjectPlaneVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, project_code, url from biz_project_plane
+    </sql>
+
+    <select id="selectBizProjectPlaneList" parameterType="BizProjectPlane" resultMap="BizProjectPlaneResult">
+        <include refid="selectBizProjectPlaneVo"/>
+        <where>  
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizProjectPlaneById" parameterType="Long" resultMap="BizProjectPlaneResult">
+        <include refid="selectBizProjectPlaneVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizProjectPlane" parameterType="BizProjectPlane" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_project_plane
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="projectCode != null">project_code,</if>
+            <if test="url != null">url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+            <if test="url != null">#{url},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizProjectPlane" parameterType="BizProjectPlane">
+        update biz_project_plane
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizProjectPlaneById" parameterType="Long">
+        delete from biz_project_plane where id = #{id}
+    </delete>
+
+    <delete id="deleteBizProjectPlaneByIds" parameterType="String">
+        delete from biz_project_plane where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deletePlaneByCode" parameterType="String">
+        delete from biz_project_plane where project_code = #{code}
+    </delete>
+
+    <select id="getPlaneListByCode" resultMap="BizProjectPlaneResult">
+        <include refid="selectBizProjectPlaneVo"/>
+        <where> del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProjectInfoMapper">
+
+    <resultMap type="BizProjectInfo" id="BizProjectInfoResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="houseType"    column="house_type"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="teamId"    column="team_id"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="address"    column="address"    />
+        <result property="status"    column="status"    />
+        <result property="houseArea"    column="house_area"    />
+        <result property="fitmentType"    column="fitment_type"    />
+        <result property="fitmentStyle"    column="fitment_style"    />
+        <result property="remark"    column="remark"    />
+        <result property="contractId"    column="contract_id"    />
+        <result property="detailOfferId"    column="detail_offer_id"    />
+        <result property="detailOfferFile"    column="detail_offer_file"    />
+        <result property="buildScheduleFile"    column="build_schedule_file"    />
+        <result property="clientName"    column="clientName"    />
+        <result property="phone"    column="phone"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="stage"    column="stage"    />
+        <result property="leaderId"    column="leader_id"    />
+        <result property="teamLeader"    column="teamLeader"    />
+        <result property="expense"    column="expense"    />
+        <result property="scheduleValue"    column="schedule_value"    />
+        <result property="workingYear" column="working_year"/>
+        <result property="majorAvatar" column="majorAvatar"/>
+        <result property="appointNo" column="appoint_no"/>
+        <result property="architectUserId" column="architect_user_id"/>
+        <result property="architectUserName" column="architectUserName"/>
+        <result property="architectAvatar" column="architectAvatar"/>
+        <result property="teamLogo" column="teamLogo"/>
+        <result property="url" column="url"/>
+        <result property="type" column="type"/>
+    </resultMap>
+
+    <sql id="selectBizProjectInfoVo">
+        select a.*,sj.nick_name as architectUserName,sj.avatar architectAvatar,b.user_name as clientName,b.phone,c.nick_name,c.avatar as majorAvatar,
+        d.team_name,d.leader_id,e.nick_name teamLeader,c.working_year,d.logo as teamLogo,
+        min(s.start_date) as scheduleStartDate,max(s.end_date) as scheduleEndDate from biz_project_info a
+        left join wx_client b on a.client_id = b.id
+        left join sys_user c on c.user_id = a.user_id
+        left join biz_fitment_team d on d.id = a.team_id
+        left join sys_user e on e.user_id = d.leader_id
+        left join biz_project_schedule s on s.project_code = a.project_code
+        left join sys_user sj on sj.user_id = a.architect_user_id
+    </sql>
+
+    <select id="selectBizProjectInfoList" parameterType="BizProjectInfo" resultMap="BizProjectInfoResult">
+        <include refid="selectBizProjectInfoVo"/>
+        <where> a.del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and a.project_code = #{projectCode}</if>
+            <if test="projectName != null  and projectName != ''"> and a.project_name like concat('%', #{projectName}, '%')</if>
+            <if test="houseType != null  and houseType != ''"> and a.house_type = #{houseType}</if>
+            <if test="clientId != null "> and a.client_id = #{clientId}</if>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="teamId != null  and teamId != ''"> and a.team_id = #{teamId}</if>
+            <if test="startDate != null "> and a.start_date = #{startDate}</if>
+            <if test="endDate != null "> and a.end_date = #{endDate}</if>
+            <if test="address != null  and address != ''"> and a.address = #{address}</if>
+            <if test="status != null  and status != ''"> and a.status = #{status}</if>
+            <if test="type != null  and type != ''">
+                <if test="type == 0">
+                    and a.status in('0')
+                </if>
+                <if test="type == 1">
+                    and a.status in('1','2')
+                </if>
+                <if test="type == 3">
+                    and a.status in('3')
+                </if>
+            </if>
+            <if test="houseArea != null "> and a.house_area = #{houseArea}</if>
+            <if test="fitmentType != null  and fitmentType != ''"> and a.fitment_type = #{fitmentType}</if>
+            <if test="fitmentStyle != null  and fitmentStyle != ''"> and a.fitment_style = #{fitmentStyle}</if>
+        </where>
+        group by a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,a.architect_user_id,
+        a.project_code, a.project_name, a.house_type, a.client_id, a.user_id, a.team_id, a.start_date,
+        a.end_date, a.address, a.status, a.house_area, a.fitment_type, a.fitment_style, a.remark,b.nick_name,
+        b.phone,c.nick_name,c.avatar,d.team_name,d.leader_id,e.nick_name ,c.working_year,a.appoint_no
+        order by a.create_time desc
+    </select>
+
+    <select id="selectBizProjectInfoById" parameterType="Long" resultMap="BizProjectInfoResult">
+        <include refid="selectBizProjectInfoVo"/>
+        where a.id = #{id}
+    </select>
+
+    <select id="selectBizProjectById" parameterType="Long" resultMap="BizProjectInfoResult">
+        select * from biz_project_info
+        where id = #{id}
+    </select>
+
+    <select id="selectBizProjectByCode"  resultMap="BizProjectInfoResult">
+        select * from biz_project_info
+        where project_code = #{projectCode}
+    </select>
+
+    <insert id="insertBizProjectInfo" parameterType="BizProjectInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_project_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="projectCode != null">project_code,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="houseType != null">house_type,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="teamId != null">team_id,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="address != null">address,</if>
+            <if test="status != null">status,</if>
+            <if test="houseArea != null">house_area,</if>
+            <if test="fitmentType != null">fitment_type,</if>
+            <if test="fitmentStyle != null">fitment_style,</if>
+            <if test="remark != null">remark,</if>
+            <if test="contractId != null">contract_id,</if>
+            <if test="detailOfferId != null">detail_offer_id,</if>
+            <if test="detailOfferFile != null">detail_offer_file,</if>
+            <if test="buildScheduleFile != null">build_schedule_file,</if>
+            <if test="expense != null">expense,</if>
+            <if test="appointNo != null">appoint_no,</if>
+            <if test="architectUserId != null">architect_user_id,</if>
+            <if test="url != null">url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="houseType != null">#{houseType},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="teamId != null">#{teamId},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="address != null">#{address},</if>
+            <if test="status != null">#{status},</if>
+            <if test="houseArea != null">#{houseArea},</if>
+            <if test="fitmentType != null">#{fitmentType},</if>
+            <if test="fitmentStyle != null">#{fitmentStyle},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="contractId != null">#{contractId},</if>
+            <if test="detailOfferId != null">#{detailOfferId},</if>
+            <if test="detailOfferFile != null">#{detailOfferFile},</if>
+            <if test="buildScheduleFile != null">#{buildScheduleFile},</if>
+            <if test="expense != null">#{expense},</if>
+            <if test="appointNo != null">#{appointNo},</if>
+            <if test="architectUserId != null">#{architectUserId},</if>
+            <if test="url != null">#{url},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizProjectInfo" parameterType="BizProjectInfo">
+        update biz_project_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="houseType != null">house_type = #{houseType},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="houseArea != null">house_area = #{houseArea},</if>
+            <if test="fitmentType != null">fitment_type = #{fitmentType},</if>
+            <if test="fitmentStyle != null">fitment_style = #{fitmentStyle},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="contractId != null">contract_id = #{contractId},</if>
+            <if test="detailOfferId != null">detail_offer_id = #{detailOfferId},</if>
+            <if test="detailOfferFile != null">detail_offer_file = #{detailOfferFile},</if>
+            <if test="buildScheduleFile != null">build_schedule_file = #{buildScheduleFile},</if>
+            <if test="stage != null and stage != ''">stage = #{stage},</if>
+            <if test="expense != null">expense = #{expense},</if>
+            <if test="scheduleValue != null">schedule_value = #{scheduleValue},</if>
+            <if test="appointNo != null">appoint_no = #{appointNo},</if>
+            <if test="architectUserId != null">architect_user_id = #{architectUserId},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateProjectByCode" parameterType="BizProjectInfo">
+        update biz_project_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="houseType != null">house_type = #{houseType},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="houseArea != null">house_area = #{houseArea},</if>
+            <if test="fitmentType != null">fitment_type = #{fitmentType},</if>
+            <if test="fitmentStyle != null">fitment_style = #{fitmentStyle},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="contractId != null">contract_id = #{contractId},</if>
+            <if test="detailOfferId != null">detail_offer_id = #{detailOfferId},</if>
+            <if test="detailOfferFile != null">detail_offer_file = #{detailOfferFile},</if>
+            <if test="buildScheduleFile != null">build_schedule_file = #{buildScheduleFile},</if>
+            <if test="stage != null and stage != ''">stage = #{stage}</if>
+            <if test="expense != null">expense = #{expense},</if>
+            <if test="scheduleValue != null">schedule_value = #{scheduleValue},</if>
+            <if test="appointNo != null">appoint_no = #{appointNo},</if>
+            <if test="architectUserId != null">architect_user_id = #{architectUserId},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where project_code = #{projectCode}
+    </update>
+
+    <update id="updateProjectEndDate">
+        update biz_project_info set end_date = #{endDate} where id = #{projectId}
+    </update>
+
+    <delete id="deleteBizProjectInfoById" parameterType="Long">
+        delete from biz_project_info where id = #{id}
+    </delete>
+
+    <delete id="deleteBizProjectInfoByIds" parameterType="String">
+        delete from biz_project_info where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="findOneProjectInfo" resultMap="BizProjectInfoResult">
+        select id, del_flag, create_by, create_time, update_by, update_time, project_code, project_name, house_type, client_id, user_id, team_id,stage,
+        start_date, end_date, address, status, house_area, fitment_type, fitment_style,detail_offer_id,detail_offer_id, detail_offer_file,build_schedule_file,remark from biz_project_info
+        where del_flag = 0 and date_format(create_time,'%Y%m%d') = date_format(#{dateStr},'%Y%m%d')
+        order by create_time desc limit 1
+    </select>
+
+    <select id="getProjectListByStatus" resultMap="BizProjectInfoResult">
+        select id,project_code from biz_project_info
+        where del_flag = 0
+        <if test="status != null and status != ''">
+            <if test="status == 4">
+                and status != '3'
+            </if>
+            <if test="status != 4">
+                and status = #{status}
+            </if>
+        </if>
+        <if test="date != null">
+            and date_format(start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{date},'%Y%m%d')
+        </if>
+    </select>
+
+    <!--获取客户的项目列表-->
+    <select id="getProjectInfoList" resultType="com.soft863.biz.domain.vo.BizProjectInfoVO">
+        select (select count(*) from biz_project_info where del_flag = 0 and status ='0' and client_id = #{clientId}) noStartCount,
+        ifnull(b.allCount,0) as allCount,ifnull(c.proceedCount,0) as proceedCount,ifnull(d.finishCount,0) as finishCount from biz_project_info a
+        left join (select client_id,count(*) allCount from biz_project_info
+        where del_flag = 0 and status in('0','1','2','3') and client_id = #{clientId}
+        group by client_id) b on b.client_id = a.client_id
+        left join (select client_id,count(*) proceedCount from biz_project_info
+        where del_flag = 0 and status in('1','2') and client_id = #{clientId}
+        group by client_id) c on c.client_id = a.client_id
+        left join (select client_id,count(*) finishCount from biz_project_info
+        where del_flag = 0 and status = '3' and client_id = #{clientId}
+        group by client_id) d on d.client_id = a.client_id
+        where a.del_flag = 0 and a.client_id = #{clientId}
+        group by b.allCount,c.proceedCount,d.finishCount
+    </select>
+
+    <!--获取管家的项目列表-->
+    <select id="getMajordomoProjectInfoList" resultType="com.soft863.biz.domain.vo.BizProjectInfoVO">
+        select (select count(*) from biz_project_info where del_flag = 0 and status ='0' and user_id  = #{userId}) noStartCount,ifnull(b.allCount,0) as allCount,ifnull(c.proceedCount,0) as proceedCount,ifnull(d.finishCount,0) as finishCount from biz_project_info a
+        left join (select user_id,count(*) allCount from biz_project_info
+        where del_flag = 0 and status in('0','1','2','3') and user_id = #{userId}
+        group by user_id) b on a.user_id = a.user_id
+        left join (select user_id,count(*) proceedCount from biz_project_info
+        where del_flag = 0 and status in('1','2') and user_id = #{userId}
+        group by user_id) c on c.user_id = a.user_id
+        left join (select user_id,count(*) finishCount from biz_project_info
+        where del_flag = 0 and status = '3' and user_id = #{userId}
+        group by user_id) d on d.user_id = a.user_id
+        where a.del_flag = 0 and a.user_id = #{userId}
+        group by b.allCount,c.proceedCount,d.finishCount
+    </select>
+
+    <!--获取装修团队的项目列表-->
+    <select id="getFitmentProjectInfoList" resultType="com.soft863.biz.domain.vo.BizProjectInfoVO">
+        select (select count(*) from biz_project_info where del_flag = 0 and status ='0' and team_id = #{teamId}) noStartCount,ifnull(b.allCount,0) as allCount,ifnull(c.proceedCount,0) as proceedCount,ifnull(d.finishCount,0) as finishCount from biz_project_info a
+        left join (select team_id,count(*) allCount from biz_project_info
+        where del_flag = 0 and status in('0','1','2','3') and team_id = #{teamId}
+        group by team_id) b on a.team_id = a.team_id
+        left join (select team_id,count(*) proceedCount from biz_project_info
+        where del_flag = 0 and status in('1','2') and team_id = #{teamId}
+        group by team_id) c on c.team_id = a.team_id
+        left join (select team_id,count(*) finishCount from biz_project_info
+        where del_flag = 0 and status = '3' and team_id = #{teamId}
+        group by team_id) d on d.team_id = a.team_id
+        where a.del_flag = 0 and a.team_id = #{teamId}
+        group by b.allCount,c.proceedCount,d.finishCount
+    </select>
+
+    <select id="getProjectByDelete" resultMap="BizProjectInfoResult">
+        select a.id from biz_project_info a
+        <where> a.del_flag = 0 and a.status != '0'
+            <if test="ids != null and ids != ''">and a.id in (${ids})</if>
+        </where>
+        group by a.id
+    </select>
+
+    <!--管家项目管理（材料价格、设计师案例数、被收藏数）-->
+    <select id="getProjectByButler" resultType="com.soft863.biz.domain.vo.BizProjectOfferVO">
+        select sum(case when a.is_main = '1' then a.material_price else 0 end) as mainQuantity,
+        sum(case when a.is_main = '0' then a.material_price else 0 end) as auxiliaryQuantity,
+        sum(case when a.is_main = '2' then a.manual_price else 0 end) as labourQuantity,
+        count(c.id) caseNum,count(d.id) collectNum
+        from biz_project_offer_detail a
+        left join biz_project_info b on b.project_code = a.project_code
+        left join biz_architect_case c on c.architect_user_id = b.architect_user_id
+        left join wx_client_collect_record d on d.user_id = b.architect_user_id and d.`type` = '2' and d.del_flag = 0
+        where a.del_flag = 0 and b.id = #{projectId}
+    </select>
+
+    <!--参与项目数量-->
+    <select id="getTeamServiceNum" resultType="Integer">
+        select count(*) from biz_project_info b
+        left join biz_fitment_team_member m on m.team_id = b.team_id
+        left join sys_user u on u.user_id = m.user_id
+        where b.del_flag = 0 and b.status = '3' and u.user_id = #{userId}
+    </select>
+</mapper>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizMeasureHouseOfferDetailMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizMeasureHouseOfferDetail" id="BizMeasureHouseOfferDetailResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="price"    column="price"    />
+        <result property="unit"    column="unit"    />
+        <result property="specification"    column="specification"    />
+        <result property="materialPrediction"    column="material_prediction"    />
+        <result property="materialPrice"    column="material_price"    />
+        <result property="manualPrediction"    column="manual_prediction"    />
+        <result property="manualPrice"    column="manual_price"    />
+        <result property="isMain"    column="is_main"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="appointId"    column="appoint_id"    />
+    </resultMap>
+
+    <sql id="selectBizMeasureHouseOfferDetailVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, item, materials, price, unit, specification, material_prediction, material_price, manual_prediction, manual_price, is_main, supplier_id, appoint_id from biz_measure_house_offer_detail
+    </sql>
+
+    <select id="selectBizMeasureHouseOfferDetailList"  resultMap="BizMeasureHouseOfferDetailResult">
+        <include refid="selectBizMeasureHouseOfferDetailVo"/>
+        <where>
+            <if test="item != null  and item != ''"> and item = #{item}</if>
+            <if test="materials != null  and materials != ''"> and materials = #{materials}</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="specification != null  and specification != ''"> and specification = #{specification}</if>
+            <if test="materialPrediction != null "> and material_prediction = #{materialPrediction}</if>
+            <if test="materialPrice != null "> and material_price = #{materialPrice}</if>
+            <if test="manualPrediction != null "> and manual_prediction = #{manualPrediction}</if>
+            <if test="manualPrice != null "> and manual_price = #{manualPrice}</if>
+            <if test="isMain != null  and isMain != ''"> and is_main = #{isMain}</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="appointId != null "> and appoint_id = #{appointId}</if>
+        </where>
+    </select>
+
+    <select id="selectListByAppointId"  resultMap="BizMeasureHouseOfferDetailResult">
+        <include refid="selectBizMeasureHouseOfferDetailVo"/>
+        <where>
+            and appoint_id = #{appointId}
+            and del_flag = 0
+        </where>
+    </select>
+
+    <select id="selectBizMeasureHouseOfferDetailById" parameterType="Long" resultMap="BizMeasureHouseOfferDetailResult">
+        <include refid="selectBizMeasureHouseOfferDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <resultMap id="BizMeasureHouseOfferDetailVOMap" type="com.soft863.biz.domain.response.BizMeasureHouseOfferDetailVO">
+        <result property="item"    column="item"    />
+        <result property="mainQuantity"    column="main_quantity"    />
+        <result property="auxiliaryQuantity"    column="auxiliary_quantity"    />
+        <result property="labourQuantity"    column="labour_quantity"    />
+        <collection property="offerDetailList" resultMap="BizMeasureHouseOfferDetailResult"/>
+    </resultMap>
+
+    <select id="selectByAppointId" resultMap="BizMeasureHouseOfferDetailVOMap">
+        select
+            t1.*,
+            t2.*
+        from
+        (select
+            item,
+            sum(case when is_main = '1' then material_price else 0 end) as main_quantity,
+            sum(case when is_main = '0' then material_price else 0 end) as auxiliary_quantity,
+            sum(case when is_main = '2' then manual_price else 0 end) as labour_quantity
+        from biz_measure_house_offer_detail
+        where del_flag = '0' and appoint_id = #{appointId}
+        group by item) t1
+        left join biz_measure_house_offer_detail t2
+        on t1.item=t2.item and t2.appoint_id = #{appointId} and t2.del_flag = '0'
+    </select>
+
+    <insert id="insertBizMeasureHouseOfferDetail"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_measure_house_offer_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="price != null">price,</if>
+            <if test="unit != null">unit,</if>
+            <if test="specification != null">specification,</if>
+            <if test="materialPrediction != null">material_prediction,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="manualPrediction != null">manual_prediction,</if>
+            <if test="manualPrice != null">manual_price,</if>
+            <if test="isMain != null">is_main,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="appointId != null">appoint_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="materialPrediction != null">#{materialPrediction},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="manualPrediction != null">#{manualPrediction},</if>
+            <if test="manualPrice != null">#{manualPrice},</if>
+            <if test="isMain != null">#{isMain},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="appointId != null">#{appointId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizMeasureHouseOfferDetail" >
+        update biz_measure_house_offer_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="materialPrediction != null">material_prediction = #{materialPrediction},</if>
+            <if test="materialPrice != null">material_price = #{materialPrice},</if>
+            <if test="manualPrediction != null">manual_prediction = #{manualPrediction},</if>
+            <if test="manualPrice != null">manual_price = #{manualPrice},</if>
+            <if test="isMain != null">is_main = #{isMain},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="appointId != null">appoint_id = #{appointId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizMeasureHouseOfferDetailById" parameterType="Long">
+        delete from biz_measure_house_offer_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteOfferDetailByAppointId" parameterType="Long">
+        delete from biz_measure_house_offer_detail where appoint_id = #{appointId}
+    </delete>
+
+    <delete id="deleteBizMeasureHouseOfferDetailByIds" parameterType="String">
+        delete from biz_measure_house_offer_detail where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizFitmentTeamMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizFitmentTeam" id="BizFitmentTeamResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="leaderId"    column="leader_id"    />
+        <result property="collectCount"    column="collect_count"    />
+        <result property="logo"    column="logo"    />
+        <result property="status"    column="status"    />
+        <result property="teamIntroduction"    column="team_introduction"    />
+        <result property="memberCount"    column="member_count"    />
+    </resultMap>
+
+    <resultMap type="com.soft863.biz.domain.response.BizFitmentTeamVO" id="BizFitmentTeamResultVO">
+        <result property="id"    column="id"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="teamIntroduction"    column="team_introduction"    />
+        <result property="leaderId"    column="leader_id"    />
+        <result property="leaderName"    column="leader_name"    />
+        <result property="leaderAvatar"    column="leader_avatar"    />
+        <result property="collectCount"    column="collect_count"    />
+        <result property="logo"    column="logo"    />
+        <result property="status"    column="status"    />
+        <result property="memberCount"    column="member_count"    />
+        <result property="constructionAcceptanceRate"    column="construction_acceptance_rate"    />
+        <result property="customerPraiseRate"    column="customer_praise_rate"    />
+        <result property="projectCount"    column="project_count"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="isCollect"    column="isCollect"    />
+    </resultMap>
+
+    <sql id="selectBizFitmentTeamVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, team_name, leader_id, collect_count, logo, status, team_introduction, member_count from biz_fitment_team
+    </sql>
+
+    <select id="selectBizFitmentTeamList"  resultMap="BizFitmentTeamResult">
+        <include refid="selectBizFitmentTeamVo"/>
+        <where>
+            <if test="teamName != null  and teamName != ''"> and team_name like concat('%', #{teamName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectBizFitmentTeamVOList" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        t1.leader_id,
+        (select count(id) from wx_client_collect_record where del_flag = '0' and type='1' and is_collect='1' and user_id=t1.id)  collect_count,
+        t1.logo,
+        t1.status,
+        t1.member_count,
+        ifnull( t2.project_count,0) project_count,
+        '0%' construction_acceptance_rate,
+        '0%' customer_praise_rate,
+        t3.nick_name leader_name
+        from
+        biz_fitment_team t1
+        left join sys_user t3 on t1.leader_id=t3.user_id
+        left join
+            (
+                select count(id) project_count, team_id
+                from biz_project_info where del_flag = '0' group by team_id
+        ) t2 on t1.id = t2.team_id
+        <where>
+            and t1.del_flag = '0'
+            <if test="teamName != null  and teamName != ''"> and t1.team_name like concat('%', #{teamName}, '%')</if>
+            <if test="status != null  and status != ''"> and t1.status = #{status}</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getBizFitmentTeamList"  resultMap="BizFitmentTeamResult">
+        <include refid="selectBizFitmentTeamVo"/>
+        <where>
+            and del_flag = '0'
+            and (
+            team_name=#{teamName}
+            or leader_id=#{leaderId}
+            )
+            <if test="id != null"> and id&lt;>#{id}</if>
+        </where>
+    </select>
+
+    <select id="selectBizFitmentTeamById" parameterType="Long" resultMap="BizFitmentTeamResult">
+        <include refid="selectBizFitmentTeamVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBizFitmentTeamVO" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        t1.leader_id,
+        (select count(id) from wx_client_collect_record where del_flag = '0' and type='1' and is_collect='1' and user_id=t1.id)  collect_count,
+        t1.logo,
+        t1.status,
+        t1.member_count,
+        t1.team_introduction,
+        (select count(id)
+         from biz_team_case where del_flag = '0' and team_id = t1.id) project_count,
+        '0%' construction_acceptance_rate,
+        '0%' customer_praise_rate,
+        t3.nick_name leader_name,
+        t3.avatar leader_avatar
+        from
+        biz_fitment_team t1
+        left join sys_user t3 on t1.leader_id=t3.user_id
+        <if test="workerId != null">
+            left join biz_fitment_team_member t4 on t4.team_id = t1.id and t4.del_flag = '0'
+        </if>
+        where t1.del_flag = '0'
+        <if test="id!=null"> and t1.id=#{id} </if>
+        <if test="leaderId!=null"> and t1.leader_id=#{leaderId} </if>
+        <if test="workerId != null"> and t4.user_id=#{workerId}</if>
+    </select>
+
+    <select id="selectDetailById" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        (select count(id) from wx_client_collect_record where del_flag = '0' and type='1' and is_collect='1' and user_id=t1.id)  collect_count,
+        t1.logo,
+        (select count(id)
+        from biz_team_case where del_flag = '0' and team_id = t1.id) project_count
+               <if test="clientId!=null">
+        ,
+        (case when t3.id is not null then '1' else '0' end) collect_flag
+    </if>
+        from
+        biz_fitment_team t1
+        <if test="clientId!=null">
+            left join wx_client_collect_record t3 on t1.id = t3.user_id and t3.client_id = #{clientId} and t3.del_flag= '0' and t3.type='1' and t3.is_collect='1'
+        </if>
+        where t1.id=#{id}
+    </select>
+
+    <insert id="insertBizFitmentTeam"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_fitment_team
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="teamName != null">team_name,</if>
+            <if test="leaderId != null">leader_id,</if>
+            <if test="collectCount != null">collect_count,</if>
+            <if test="logo != null">logo,</if>
+            <if test="status != null">status,</if>
+            <if test="teamIntroduction != null">team_introduction,</if>
+            <if test="memberCount != null">member_count,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="teamName != null">#{teamName},</if>
+            <if test="leaderId != null">#{leaderId},</if>
+            <if test="collectCount != null">#{collectCount},</if>
+            <if test="logo != null">#{logo},</if>
+            <if test="status != null">#{status},</if>
+            <if test="teamIntroduction != null">#{teamIntroduction},</if>
+            <if test="memberCount != null">#{memberCount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizFitmentTeam" >
+        update biz_fitment_team
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="teamName != null">team_name = #{teamName},</if>
+            <if test="leaderId != null">leader_id = #{leaderId},</if>
+            <if test="collectCount != null">collect_count = #{collectCount},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="teamIntroduction != null">team_introduction = #{teamIntroduction},</if>
+            <if test="memberCount != null">member_count = #{memberCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizFitmentTeamById" parameterType="Long">
+        delete from biz_fitment_team where id = #{id}
+    </delete>
+
+    <delete id="deleteBizFitmentTeamByIds" parameterType="String">
+        delete from biz_fitment_team where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getTeamList" resultType="com.soft863.biz.domain.vo.BizClientFitmentTeamVO">
+        select t.id , t.team_name as teamName,u.nick_name as nickName, t.logo , t.member_count as memberCount, t.leader_id as leaderId,t.team_introduction as teamIntroduction,if(c.user_id is null,0,1) as isCollect
+		from biz_fitment_team t
+		left join sys_user u on u.user_id = t.leader_id
+		left join wx_client_collect_record c on c.user_id = t.id and c.del_flag = '0' and c.type = '2'
+		where u.del_flag = '0' and t.del_flag = '0'
+    </select>
+
+    <select id="getFitmentTeamVOList" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        t1.leader_id,
+        t1.collect_count,
+        t1.logo,
+        t1.status,
+        t1.member_count,
+        ifnull( t2.project_count,0) project_count,
+        '100' construction_acceptance_rate,
+        '100' customer_praise_rate,
+        if(r.user_id is null,0,1) as isCollect
+        from
+        biz_fitment_team t1
+        left join
+        (
+        select count(id) project_count, team_id
+        from biz_project_info where del_flag = '0' group by team_id
+        ) t2 on t1.id = t2.team_id
+        left join wx_client_collect_record r on r.user_id = t1.id and r.del_flag = '0'
+        and r.type = '1'
+        <if test="clientId != null"> and r.client_id = #{clientId}</if>
+        <where>
+            t1.del_flag = '0' and t1.status = '1'
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getFitmentTeamVOById" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        t1.leader_id,
+        t1.collect_count,
+        t1.logo,
+        t1.status,
+        t1.member_count,
+        t1.team_introduction,
+        ifnull( t2.project_count,0) project_count,
+        '100' construction_acceptance_rate,
+        '100' customer_praise_rate,
+        t3.nick_name leader_name,
+        t3.avatar leader_avatar,
+        if(r.user_id is null,0,1) as isCollect
+        from
+        biz_fitment_team t1
+        left join
+        (
+        select count(id) project_count, team_id
+        from biz_project_info where del_flag = '0' group by team_id
+        ) t2 on t1.id = t2.team_id
+        left join sys_user t3 on t1.leader_id=t3.user_id
+        left join wx_client_collect_record r on r.user_id = t1.id and r.del_flag = '0'
+        and r.type = '1'
+        <if test="clientId != null">and r.client_id = #{clientId}</if>
+        where t1.id=#{id} and t1.status = '1'
+    </select>
+
+    <select id="getCollectTeamList" resultMap="BizFitmentTeamResultVO">
+        select
+        t1.id,
+        t1.team_name,
+        t1.leader_id,
+        t1.collect_count,
+        t1.logo,
+        t1.status,
+        t1.member_count,
+        ifnull( t2.project_count,0) project_count,
+        '100' construction_acceptance_rate,
+        '100' customer_praise_rate,
+        if(r.user_id is null,0,1) as isCollect
+        from
+        biz_fitment_team t1
+        left join
+        (
+        select count(id) project_count, team_id
+        from biz_project_info where del_flag = '0' group by team_id
+        ) t2 on t1.id = t2.team_id
+        left join wx_client_collect_record r on r.user_id = t1.id and r.del_flag = '0'
+        and r.type = '1'
+        <where>
+            t1.del_flag = '0' and t1.status = '1'
+            <if test="clientId != null"> and r.client_id = #{clientId}</if>
+        </where>
+        order by t1.id desc
+    </select>
+</mapper>

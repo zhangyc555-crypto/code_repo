@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProductInOutStorageMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizProductInOutStorage" id="BizProductInOutStorageResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="productId"    column="product_id"    />
+        <result property="inStorageQuantity"    column="in_storage_quantity"    />
+        <result property="outStorageQuantity"    column="out_storage_quantity"    />
+    </resultMap>
+
+    <sql id="selectBizProductInOutStorageVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, product_id, in_storage_quantity, out_storage_quantity from biz_product_in_out_storage
+    </sql>
+
+    <select id="selectBizProductInOutStorageList"  resultMap="BizProductInOutStorageResult">
+        <include refid="selectBizProductInOutStorageVo"/>
+        <where>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="inStorageQuantity != null "> and in_storage_quantity = #{inStorageQuantity}</if>
+            <if test="outStorageQuantity != null "> and out_storage_quantity = #{outStorageQuantity}</if>
+        </where>
+    </select>
+
+    <select id="selectBizProductInOutStorageById" parameterType="Long" resultMap="BizProductInOutStorageResult">
+        <include refid="selectBizProductInOutStorageVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizProductInOutStorage"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_product_in_out_storage
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="inStorageQuantity != null">in_storage_quantity,</if>
+            <if test="outStorageQuantity != null">out_storage_quantity,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="inStorageQuantity != null">#{inStorageQuantity},</if>
+            <if test="outStorageQuantity != null">#{outStorageQuantity},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertBizProductInOutStorage"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_product_in_out_storage
+            (create_by,
+            create_time,
+            update_by,
+            update_time,
+            product_id,
+            in_storage_quantity,
+            out_storage_quantity)
+            values
+            <foreach collection="list" separator="," item="item">
+                (#{item.createBy},
+                #{item.createTime},
+                #{item.updateBy},
+                #{item.updateTime},
+                #{item.productId},
+                #{item.inStorageQuantity},
+                #{item.outStorageQuantity})
+            </foreach>
+
+    </insert>
+
+    <update id="updateBizProductInOutStorage" >
+        update biz_product_in_out_storage
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="inStorageQuantity != null">in_storage_quantity = #{inStorageQuantity},</if>
+            <if test="outStorageQuantity != null">out_storage_quantity = #{outStorageQuantity},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizProductInOutStorageById" parameterType="Long">
+        delete from biz_product_in_out_storage where id = #{id}
+    </delete>
+
+    <delete id="deleteBizProductInOutStorageByIds" parameterType="String">
+        delete from biz_product_in_out_storage where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

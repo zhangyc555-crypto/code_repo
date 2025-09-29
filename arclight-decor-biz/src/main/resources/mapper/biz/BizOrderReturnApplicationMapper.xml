@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizOrderReturnApplicationMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizOrderReturnApplication" id="BizOrderReturnApplicationResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="applicationStatus"    column="application_status"    />
+        <result property="returnReason"    column="return_reason"    />
+        <result property="description"    column="description"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="disposeRemark"    column="dispose_remark"    />
+        <result property="disposeBy"    column="dispose_by"    />
+        <result property="disposeTime"    column="dispose_time"    />
+        <result property="receiveRemark"    column="receive_remark"    />
+        <result property="receiveBy"    column="receive_by"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="recipientPhone"    column="recipient_phone"    />
+        <result property="recipientName"    column="recipient_name"    />
+        <result property="recipientSex"    column="recipient_sex"    />
+        <result property="deliveryAddress"    column="delivery_address"    />
+        <result property="provinceCode"    column="province_code"    />
+        <result property="province"    column="province"    />
+        <result property="cityCode"    column="city_code"    />
+        <result property="city"    column="city"    />
+        <result property="districtCode"    column="district_code"    />
+        <result property="district"    column="district"    />
+        <result property="returnAmount"    column="return_amount"    />
+        <result property="clientUserName"    column="client_user_name"    />
+        <result property="orderAmount"    column="order_amount"    />
+        <result property="clientName"    column="clientName"    />
+        <result property="clientPhone"    column="clientPhone"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="returnAmount"    column="return_amount"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="supplierPhone"    column="supplier_phone"    />
+        <result property="supplierAddress"    column="supplier_address"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBizOrderReturnApplicationVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, order_no, application_status, return_reason, description, image_url, dispose_remark, dispose_by, dispose_time, receive_remark, receive_by, receive_time, recipient_phone, recipient_name, recipient_sex, delivery_address, province_code, province, city_code, city, district_code, district,return_amount,client_id,remark from biz_order_return_application
+    </sql>
+
+    <select id="selectBizOrderReturnApplicationList"  resultMap="BizOrderReturnApplicationResult">
+        <include refid="selectBizOrderReturnApplicationVo"/>
+        <where>
+            and del_flag='0'
+            <if test="orderNo != null  and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="applicationStatus != null  and applicationStatus != ''"> and application_status = #{applicationStatus}</if>
+            <if test="returnReason != null  and returnReason != ''"> and return_reason = #{returnReason}</if>
+            <if test="applicationStatusList!=null and applicationStatusList.size>0">
+                <foreach collection="applicationStatusList" item="applicationStatus" open="  and application_status in (" close=")" separator=",">
+                    #{applicationStatus}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectList"  resultMap="BizOrderReturnApplicationResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.order_no,
+        t1.application_status,
+        t1.return_reason,
+        t1.description,
+        t1.image_url,
+        t1.dispose_remark,
+        t1.dispose_by,
+        t1.dispose_time,
+        t1.receive_remark,
+        t1.receive_by,
+        t1.receive_time,
+        t1.recipient_phone,
+        t1.recipient_name,
+        t1.recipient_sex,
+        t1.delivery_address,
+        t2.client_user_name,
+        t2.order_amount,
+        t2.recipient_name as clientName,
+        t2.recipient_phone clientPhone,
+        t1.return_amount,
+        t2.supplier_id,
+        t2.supplier_name,
+        t1.remark
+        from
+        biz_order_return_application t1
+        left join biz_order t2 on t1.order_no = t2.order_no
+        <where>
+            and t1.del_flag='0'
+            <if test="applicationStatus != null  and applicationStatus != ''"> and t1.application_status=#{applicationStatus} </if>
+            <if test="orderNo != null  and orderNo != ''"> and t1.order_no like concat('%',#{orderNo},'%') </if>
+            <if test="recipient != null  and recipient != ''"> and t2.recipient_name like concat('%',#{recipient},'%') </if>
+            <if test="supplierUserId != null "> and t2.supplier_user_id = #{supplierUserId}</if>
+            <if test="clientName != null "> and t2.recipient_name like concat('%',#{clientName},'%')</if>
+            <if test="startDate != null and endDate!=null"> and t1.create_time >= #{startDate} and create_time &lt; #{endDate}</if>
+            <if test="supplierId != null "> and t2.supplier_id = #{supplierId}</if>
+            <if test="supplierName != null  and supplierName != ''"> and t2.supplier_name like concat('%',#{supplierName},'%') </if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="statistics" resultType="com.soft863.biz.domain.response.BizOrderReturnApplicationStatisticsVo">
+        select
+            count(t1.id) as totalCount,
+            count(case when t1.application_status = '0' then 1 end) as toDisposeCount,
+            count(case when t1.application_status = '1' then 1 end) as beingReturnedCount,
+            count(case when t1.application_status = '2' then 1 end) as completedCount,
+            count(case when t1.application_status = '3' then 1 end) as rejectCount
+        from
+        biz_order_return_application t1
+        left join biz_order t2 on t1.order_no = t2.order_no
+        <where>
+            and t1.del_flag='0'
+            <if test="applicationStatus != null  and applicationStatus != ''"> and t1.application_status=#{applicationStatus} </if>
+            <if test="orderNo != null  and orderNo != ''"> and t1.order_no like concat('%',#{orderNo},'%') </if>
+            <if test="recipient != null  and recipient != ''"> and t1.recipient_name like concat('%',#{orderNo},'%') </if>
+            <if test="supplierUserId != null "> and t2.supplier_user_id = #{supplierUserId}</if>
+            <if test="clientName != null "> and t2.recipient_name like concat('%',#{clientName},'%')</if>
+            <if test="startDate != null and endDate!=null"> and t1.create_time >= #{startDate} and create_time &lt; #{endDate}</if>
+            <if test="supplierId != null "> and t2.supplier_id = #{supplierId}</if>
+            <if test="supplierName != null  and supplierName != ''"> and t2.supplier_name like concat('%',#{supplierName},'%') </if>
+        </where>
+    </select>
+
+    <select id="selectBizOrderReturnApplicationById"  resultMap="BizOrderReturnApplicationResult">
+        <include refid="selectBizOrderReturnApplicationVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDetailById"  resultMap="BizOrderReturnApplicationResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.order_no,
+        t1.application_status,
+        t1.return_reason,
+        t1.description,
+        t1.image_url,
+        t1.dispose_remark,
+        t1.dispose_by,
+        t1.dispose_time,
+        t1.receive_remark,
+        t1.receive_by,
+        t1.receive_time,
+        t1.recipient_phone,
+        t1.recipient_name,
+        t1.recipient_sex,
+        t1.delivery_address,
+        t1.province_code,
+        t1.province,
+        t1.city_code,
+        t1.city,
+        t1.district_code,
+        t1.district,
+        t1.return_amount,
+        t1.client_id,
+        t2.client_user_name,
+        t2.order_amount,
+        t2.recipient_name clientName,
+        t2.recipient_phone clientPhone,
+        t2.supplier_id,
+        t2.supplier_name,
+        t2.supplier_phone,
+        t2.supplier_address,
+        p.contact_person,
+        t1.remark
+        from
+        biz_order_return_application t1
+        left join biz_order t2 on t1.order_no = t2.order_no
+        left join sys_supplier p on p.id = t2.supplier_id
+        where t1.id = #{id} and t1.del_flag='0'
+    </select>
+
+
+
+    <insert id="insertBizOrderReturnApplication"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_order_return_application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="applicationStatus != null">application_status,</if>
+            <if test="returnReason != null">return_reason,</if>
+            <if test="description != null">description,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="disposeRemark != null">dispose_remark,</if>
+            <if test="disposeBy != null">dispose_by,</if>
+            <if test="disposeTime != null">dispose_time,</if>
+            <if test="receiveRemark != null">receive_remark,</if>
+            <if test="receiveBy != null">receive_by,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="recipientPhone != null">recipient_phone,</if>
+            <if test="recipientName != null">recipient_name,</if>
+            <if test="recipientSex != null">recipient_sex,</if>
+            <if test="deliveryAddress != null">delivery_address,</if>
+            <if test="provinceCode != null">province_code,</if>
+            <if test="province != null">province,</if>
+            <if test="cityCode != null">city_code,</if>
+            <if test="city != null">city,</if>
+            <if test="districtCode != null">district_code,</if>
+            <if test="district != null">district,</if>
+            <if test="returnAmount != null">return_amount,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="applicationStatus != null">#{applicationStatus},</if>
+            <if test="returnReason != null">#{returnReason},</if>
+            <if test="description != null">#{description},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="disposeRemark != null">#{disposeRemark},</if>
+            <if test="disposeBy != null">#{disposeBy},</if>
+            <if test="disposeTime != null">#{disposeTime},</if>
+            <if test="receiveRemark != null">#{receiveRemark},</if>
+            <if test="receiveBy != null">#{receiveBy},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="recipientPhone != null">#{recipientPhone},</if>
+            <if test="recipientName != null">#{recipientName},</if>
+            <if test="recipientSex != null">#{recipientSex},</if>
+            <if test="deliveryAddress != null">#{deliveryAddress},</if>
+            <if test="provinceCode != null">#{provinceCode},</if>
+            <if test="province != null">#{province},</if>
+            <if test="cityCode != null">#{cityCode},</if>
+            <if test="city != null">#{city},</if>
+            <if test="districtCode != null">#{districtCode},</if>
+            <if test="district != null">#{district},</if>
+            <if test="returnAmount != null">#{returnAmount},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizOrderReturnApplication" >
+        update biz_order_return_application
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="applicationStatus != null">application_status = #{applicationStatus},</if>
+            <if test="returnReason != null">return_reason = #{returnReason},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="disposeRemark != null">dispose_remark = #{disposeRemark},</if>
+            <if test="disposeBy != null">dispose_by = #{disposeBy},</if>
+            <if test="disposeTime != null">dispose_time = #{disposeTime},</if>
+            <if test="receiveRemark != null">receive_remark = #{receiveRemark},</if>
+            <if test="receiveBy != null">receive_by = #{receiveBy},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="recipientPhone != null">recipient_phone = #{recipientPhone},</if>
+            <if test="recipientName != null">recipient_name = #{recipientName},</if>
+            <if test="recipientSex != null">recipient_sex = #{recipientSex},</if>
+            <if test="deliveryAddress != null">delivery_address = #{deliveryAddress},</if>
+            <if test="provinceCode != null">province_code = #{provinceCode},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="cityCode != null">city_code = #{cityCode},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="districtCode != null">district_code = #{districtCode},</if>
+            <if test="district != null">district = #{district},</if>
+            <if test="returnAmount != null">return_amount = #{returnAmount},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizOrderReturnApplicationById" >
+        delete from biz_order_return_application where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOrderReturnApplicationByIds" parameterType="String">
+        delete from biz_order_return_application where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

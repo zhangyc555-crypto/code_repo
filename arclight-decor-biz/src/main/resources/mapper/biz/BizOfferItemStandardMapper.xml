@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizOfferItemStandardMapper">
+    
+    <resultMap type="BizOfferItemStandard" id="BizOfferItemStandardResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="houseId"    column="house_id"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="price"    column="price"    />
+        <result property="unit"    column="unit"    />
+        <result property="specification"    column="specification"    />
+        <result property="materialPrediction"    column="material_prediction"    />
+        <result property="materialPrice"    column="material_price"    />
+        <result property="manualPrediction"    column="manual_prediction"    />
+        <result property="manualPrice"    column="manual_price"    />
+        <result property="isMain"    column="is_main"    />
+    </resultMap>
+
+    <sql id="selectBizOfferItemStandardVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, house_id, item, materials, price, unit, specification, material_prediction, material_price, manual_prediction, manual_price,is_main from biz_offer_item_standard
+    </sql>
+
+    <select id="selectBizOfferItemStandardList" parameterType="BizOfferItemStandard" resultMap="BizOfferItemStandardResult">
+        <include refid="selectBizOfferItemStandardVo"/>
+        <where>  del_flag = 0
+            <if test="houseId != null "> and house_id = #{houseId}</if>
+            <!--前期准备/备选-->
+            <if test="item == 0 or item == 6"> and item = #{item}</if>
+            <!--客餐厅/卧室-->
+            <if test="item == 1 or item == 2"> and item in ('2','3','4','5')</if>
+            <!--厨房/卫生间-->
+            <if test="item == 3 or item == 4"> and item in ('1','2','3')</if>
+            <!--阳台-->
+            <if test="item == 5"> and item in ('1','2','3')</if>
+            <if test="materials != null  and materials != ''"> and materials = #{materials}</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="specification != null  and specification != ''"> and specification = #{specification}</if>
+            <if test="materialPrediction != null "> and material_prediction = #{materialPrediction}</if>
+            <if test="materialPrice != null "> and material_price = #{materialPrice}</if>
+            <if test="manualPrediction != null "> and manual_prediction = #{manualPrediction}</if>
+            <if test="manualPrice != null "> and manual_price = #{manualPrice}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizOfferItemStandardById" parameterType="Long" resultMap="BizOfferItemStandardResult">
+        <include refid="selectBizOfferItemStandardVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizOfferItemStandard" parameterType="BizOfferItemStandard" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_offer_item_standard
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="houseId != null">house_id,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="price != null">price,</if>
+            <if test="unit != null">unit,</if>
+            <if test="specification != null">specification,</if>
+            <if test="materialPrediction != null">material_prediction,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="manualPrediction != null">manual_prediction,</if>
+            <if test="manualPrice != null">manual_price,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="houseId != null">#{houseId},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="materialPrediction != null">#{materialPrediction},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="manualPrediction != null">#{manualPrediction},</if>
+            <if test="manualPrice != null">#{manualPrice},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizOfferItemStandard" parameterType="BizOfferItemStandard">
+        update biz_offer_item_standard
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="houseId != null">house_id = #{houseId},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="materialPrediction != null">material_prediction = #{materialPrediction},</if>
+            <if test="materialPrice != null">material_price = #{materialPrice},</if>
+            <if test="manualPrediction != null">manual_prediction = #{manualPrediction},</if>
+            <if test="manualPrice != null">manual_price = #{manualPrice},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizOfferItemStandardById" parameterType="Long">
+        delete from biz_offer_item_standard where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOfferItemStandardByIds" parameterType="String">
+        delete from biz_offer_item_standard where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

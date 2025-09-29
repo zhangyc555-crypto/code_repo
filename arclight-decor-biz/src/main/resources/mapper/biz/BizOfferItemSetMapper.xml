@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizOfferItemSetMapper">
+    
+    <resultMap type="BizOfferItemSet" id="BizOfferItemSetResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="houseId"    column="house_id"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="price"    column="price"    />
+        <result property="unit"    column="unit"    />
+        <result property="specification"    column="specification"    />
+        <result property="materialPrediction"    column="material_prediction"    />
+        <result property="materialPrice"    column="material_price"    />
+        <result property="manualPrediction"    column="manual_prediction"    />
+        <result property="manualPrice"    column="manual_price"    />
+        <result property="isMain"    column="is_main"    />
+    </resultMap>
+
+    <sql id="selectBizOfferItemSetVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, house_id, item, materials, price, unit, specification, material_prediction, material_price, manual_prediction, manual_price,is_main from biz_offer_item_set
+    </sql>
+
+    <select id="selectBizOfferItemSetList" parameterType="BizOfferItemSet" resultMap="BizOfferItemSetResult">
+        <include refid="selectBizOfferItemSetVo"/>
+        <where>  del_flag = 0
+            <if test="houseId != null "> and house_id = #{houseId}</if>
+            <!--前期准备/备选-->
+            <if test="item == 0 or item == 6"> and item = #{item}</if>
+            <!--客餐厅/卧室-->
+            <if test="item == 1 or item == 2"> and item in ('2','3','4','5')</if>
+            <!--厨房/卫生间-->
+            <if test="item == 3 or item == 4"> and item in ('1','2','3')</if>
+            <!--阳台-->
+            <if test="item == 5"> and item in ('2','3')</if>
+            <if test="materials != null  and materials != ''"> and materials = #{materials}</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="specification != null  and specification != ''"> and specification = #{specification}</if>
+            <if test="materialPrediction != null "> and material_prediction = #{materialPrediction}</if>
+            <if test="materialPrice != null "> and material_price = #{materialPrice}</if>
+            <if test="manualPrediction != null "> and manual_prediction = #{manualPrediction}</if>
+            <if test="manualPrice != null "> and manual_price = #{manualPrice}</if>
+            <if test="isMain != null and isMain != ''">and is_main = #{isMain}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizOfferItemSetById" parameterType="Long" resultMap="BizOfferItemSetResult">
+        <include refid="selectBizOfferItemSetVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizOfferItemSet" parameterType="BizOfferItemSet" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_offer_item_set
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="houseId != null">house_id,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="price != null">price,</if>
+            <if test="unit != null">unit,</if>
+            <if test="specification != null">specification,</if>
+            <if test="materialPrediction != null">material_prediction,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="manualPrediction != null">manual_prediction,</if>
+            <if test="manualPrice != null">manual_price,</if>
+            <if test="isMain != null">is_main,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="houseId != null">#{houseId},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="materialPrediction != null">#{materialPrediction},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="manualPrediction != null">#{manualPrediction},</if>
+            <if test="manualPrice != null">#{manualPrice},</if>
+            <if test="isMain != null">#{isMain},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizOfferItemSet" parameterType="BizOfferItemSet">
+        update biz_offer_item_set
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="houseId != null">house_id = #{houseId},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="price == null">price = 0,</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="materialPrediction != null">material_prediction = #{materialPrediction},</if>
+            <if test="materialPrediction == null">material_prediction = 0,</if>
+            <if test="materialPrice != null">material_price = #{materialPrice},</if>
+            <if test="materialPrice == null">material_price = 0,</if>
+            <if test="manualPrediction != null">manual_prediction = #{manualPrediction},</if>
+            <if test="manualPrediction == null">manual_prediction = 0,</if>
+            <if test="manualPrice != null">manual_price = #{manualPrice},</if>
+            <if test="manualPrice == null">manual_price = 0,</if>
+            <if test="isMain != null">is_main = #{isMain},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizOfferItemSetById" parameterType="Long">
+        delete from biz_offer_item_set where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOfferItemSetByIds" parameterType="String">
+        delete from biz_offer_item_set where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getItemSetListByHouseId" parameterType="Long" resultMap="BizOfferItemSetResult">
+        <include refid="selectBizOfferItemSetVo"/>
+        where house_id = #{houseId} and del_flag = 0
+    </select>
+
+    <insert id="batchAdd">
+        insert into biz_offer_item_set(create_time, create_by, update_time, update_by, house_id,is_main,
+        item, materials, price, unit, specification, material_prediction, material_price, manual_prediction, manual_price)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.createTime}, #{item.createBy}, #{item.updateTime}, #{item.updateBy}, #{item.houseId},#{item.isMain},
+            #{item.item}, #{item.materials}, #{item.price}, #{item.unit},#{item.specification},
+            #{item.materialPrediction}, #{item.materialPrice}, #{item.manualPrediction}, #{item.manualPrice}
+            )
+        </foreach>
+    </insert>
+
+
+    <!--查询各类目的人工、主材、辅材详情-->
+    <select id="getItemSetDetailList" resultType="com.soft863.biz.domain.vo.BizOfferItemSetVO">
+        select s.id,s.item,s.is_main as isMain,s.materials,s.price,s.unit,s.specification,s.manual_prediction as manualPrediction,
+        s.manual_price as manualPrice,s.material_prediction as materialPrediction,s.material_price as materialPrice,a.guest_set_id as guestSetId,
+        a.kitchen_set_id as kitchenSetId,a.prepare_id as prepareId,a.reserve_id as reserveId from biz_offer_item_set s
+        left join biz_offer_house_set h on s.house_id = h.id
+        left join biz_offer_rule_rough_detail b on h.id = b.set_id
+        left join biz_offer_rule_rough a on a.id = b.rough_id
+        where h.del_flag = 0 and s.del_flag = 0 and a.del_flag = 0 and b.del_flag = 0
+        and a.begin_rate <![CDATA[ <= ]]> #{tate} and a.end_rate >= #{tate} and a.fitment_type = #{fitmentType}
+        and a.rest_num = #{restNum} and a.balcony_num = #{balconyNum} and a.bedroom_num = #{bedroomNum}
+        <if test="houseIds != null and houseIds != ''">
+            or (s.house_id in (${houseIds}))
+        </if>
+    </select>
+</mapper>

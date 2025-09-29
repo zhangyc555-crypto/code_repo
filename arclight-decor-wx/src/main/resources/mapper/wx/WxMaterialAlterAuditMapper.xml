@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxMaterialAlterAuditMapper">
+    
+    <resultMap type="WxMaterialAlterAudit" id="WxMaterialAlterAuditResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="applyId"    column="apply_id"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectWxMaterialAlterAuditVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, apply_id, status, remark,type from wx_material_alter_audit
+    </sql>
+
+    <select id="selectWxMaterialAlterAuditList" parameterType="WxMaterialAlterAudit" resultMap="WxMaterialAlterAuditResult">
+        <include refid="selectWxMaterialAlterAuditVo"/>
+        <where>  del_flag = 0
+            <if test="applyId != null "> and apply_id = #{applyId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectWxMaterialAlterAuditById" parameterType="Long" resultMap="WxMaterialAlterAuditResult">
+        <include refid="selectWxMaterialAlterAuditVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxMaterialAlterAudit" parameterType="WxMaterialAlterAudit" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_material_alter_audit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="applyId != null">apply_id,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="applyId != null">#{applyId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxMaterialAlterAudit" parameterType="WxMaterialAlterAudit">
+        update wx_material_alter_audit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="applyId != null">apply_id = #{applyId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxMaterialAlterAuditById" parameterType="Long">
+        delete from wx_material_alter_audit where id = #{id}
+    </delete>
+
+    <delete id="deleteWxMaterialAlterAuditByIds" parameterType="String">
+        delete from wx_material_alter_audit where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getAlterDetail" parameterType="Long" resultType="com.soft863.wx.domain.vo.WxMaterialAlterApplyVO">
+        select id, create_by as createBy, create_time as createTime, update_by as updateBy, update_time as updateTime,
+        status, remark,`type`  from wx_material_alter_apply
+        where id = #{applyId}
+    </select>
+</mapper>

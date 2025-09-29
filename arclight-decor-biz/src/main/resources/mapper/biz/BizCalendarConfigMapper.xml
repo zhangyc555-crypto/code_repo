@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizCalendarConfigMapper">
+    
+    <resultMap type="BizCalendarConfig" id="BizCalendarConfigResult">
+        <result property="id"    column="id"    />
+        <result property="type"    column="type"    />
+        <result property="festivalName"    column="festival_name"    />
+        <result property="setDate"    column="set_date"    />
+        <result property="year"    column="year"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBizCalendarConfigVo">
+        select id, type, festival_name, set_date, year, del_flag, create_by, create_time, update_by, update_time, remark from biz_calendar_config
+    </sql>
+
+    <select id="selectBizCalendarConfigList" parameterType="BizCalendarConfig" resultMap="BizCalendarConfigResult">
+        <include refid="selectBizCalendarConfigVo"/>
+        <where>  del_flag = 0
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="festivalName != null  and festivalName != ''"> and festival_name like concat('%', #{festivalName}, '%')</if>
+            <if test="setDate != null"> and set_date = #{setDate}</if>
+            <if test="year != null  and year != ''"> and year = #{year}</if>
+        </where>
+        order by year desc,set_date desc
+    </select>
+    
+    <select id="selectBizCalendarConfigById" parameterType="Long" resultMap="BizCalendarConfigResult">
+        <include refid="selectBizCalendarConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizCalendarConfig" parameterType="BizCalendarConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_calendar_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="type != null and type != ''">type,</if>
+            <if test="festivalName != null">festival_name,</if>
+            <if test="setDate != null">set_date,</if>
+            <if test="year != null and year != ''">year,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="festivalName != null">#{festivalName},</if>
+            <if test="setDate != null">#{setDate},</if>
+            <if test="year != null and year != ''">#{year},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizCalendarConfig" parameterType="BizCalendarConfig">
+        update biz_calendar_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="festivalName != null">festival_name = #{festivalName},</if>
+            <if test="setDate != null">set_date = #{setDate},</if>
+            <if test="year != null and year != ''">year = #{year},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizCalendarConfigById" parameterType="Long">
+        delete from biz_calendar_config where id = #{id}
+    </delete>
+
+    <delete id="deleteBizCalendarConfigByIds" parameterType="String">
+        delete from biz_calendar_config where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getCalendarList" resultMap="BizCalendarConfigResult">
+        <include refid="selectBizCalendarConfigVo"/>
+        <where> del_flag = 0 and `year` >= date_format(now(),'%Y')
+            <if test="dateStr != null and dateStr != ''"> and set_date = #{dateStr}</if>
+        </where>
+    </select>
+
+    <select id="getCalendarInfo" resultMap="BizCalendarConfigResult">
+        <include refid="selectBizCalendarConfigVo"/>
+        <where> del_flag = 0
+            <if test="year == null or year == ''">and `year` = date_format(now(),'%Y')</if>
+            <if test="year != null and year != ''">and `year` = #{year}</if>
+            <if test="dateStr != null and dateStr != ''"> and set_date = #{dateStr}</if>
+        </where>
+    </select>
+</mapper>

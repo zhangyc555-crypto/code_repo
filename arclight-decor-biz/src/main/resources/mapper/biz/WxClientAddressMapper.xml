@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.WxClientAddressMapper">
+
+    <resultMap type="com.soft863.biz.domain.WxClientAddress" id="WxClientAddressResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="phone"    column="phone"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="sex"    column="sex"    />
+        <result property="detailedAddress"    column="detailed_address"    />
+        <result property="provinceCode"    column="province_code"    />
+        <result property="province"    column="province"    />
+        <result property="cityCode"    column="city_code"    />
+        <result property="city"    column="city"    />
+        <result property="districtCode"    column="district_code"    />
+        <result property="district"    column="district"    />
+        <result property="defaultFlag"    column="default_flag"    />
+    </resultMap>
+
+    <sql id="selectWxClientAddressVo">
+        select id, del_flag, create_by, create_time, update_by, update_time,  client_id, phone, nick_name, sex, detailed_address, province_code, province, city_code, city, district_code, district, default_flag from wx_client_address
+    </sql>
+
+    <select id="selectWxClientAddressList"  resultMap="WxClientAddressResult">
+        <include refid="selectWxClientAddressVo"/>
+        <where>
+            and del_flag='0'
+            <if test="clientId != null "> and client_id = #{clientId}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="sex != null  and sex != ''"> and sex = #{sex}</if>
+            <if test="detailedAddress != null  and detailedAddress != ''"> and detailed_address = #{detailedAddress}</if>
+            <if test="provinceCode != null  and provinceCode != ''"> and province_code = #{provinceCode}</if>
+            <if test="province != null  and province != ''"> and province = #{province}</if>
+            <if test="cityCode != null  and cityCode != ''"> and city_code = #{cityCode}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="districtCode != null  and districtCode != ''"> and district_code = #{districtCode}</if>
+            <if test="district != null  and district != ''"> and district = #{district}</if>
+            <if test="defaultFlag != null  and defaultFlag != ''"> and default_flag = #{defaultFlag}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectWxClientAddressById"  resultMap="WxClientAddressResult">
+        <include refid="selectWxClientAddressVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectClientByClientId" resultType="com.soft863.common.core.domain.entity.WxClient">
+        select
+            id,
+            phone,
+            nick_name as nickName,
+            sex,
+            age,
+            user_name as userName,
+            address,
+            avatar,
+            status,
+            open_id as openId
+        from
+            wx_client
+        where id = #{clientId} and del_flag = '0'
+    </select>
+    <select id="getDefaultAddress" resultMap="WxClientAddressResult">
+        <include refid="selectWxClientAddressVo"/>
+        where client_id = #{clientId} and del_flag = '0' and default_flag = '1'
+    </select>
+
+    <select id="getLatestAddress" resultMap="WxClientAddressResult">
+        <include refid="selectWxClientAddressVo"/>
+        where client_id = #{clientId} and del_flag = '0' order by id desc limit 1
+    </select>
+
+    <insert id="insertWxClientAddress"  useGeneratedKeys="true" keyProperty="id">
+        insert into wx_client_address
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="phone != null">phone,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="sex != null">sex,</if>
+            <if test="detailedAddress != null">detailed_address,</if>
+            <if test="provinceCode != null">province_code,</if>
+            <if test="province != null">province,</if>
+            <if test="cityCode != null">city_code,</if>
+            <if test="city != null">city,</if>
+            <if test="districtCode != null">district_code,</if>
+            <if test="district != null">district,</if>
+            <if test="defaultFlag != null">default_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="detailedAddress != null">#{detailedAddress},</if>
+            <if test="provinceCode != null">#{provinceCode},</if>
+            <if test="province != null">#{province},</if>
+            <if test="cityCode != null">#{cityCode},</if>
+            <if test="city != null">#{city},</if>
+            <if test="districtCode != null">#{districtCode},</if>
+            <if test="district != null">#{district},</if>
+            <if test="defaultFlag != null">#{defaultFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateWxClientAddress" >
+        update wx_client_address
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="detailedAddress != null">detailed_address = #{detailedAddress},</if>
+            <if test="provinceCode != null">province_code = #{provinceCode},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="cityCode != null">city_code = #{cityCode},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="districtCode != null">district_code = #{districtCode},</if>
+            <if test="district != null">district = #{district},</if>
+            <if test="defaultFlag != null">default_flag = #{defaultFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateByClientId" >
+        update wx_client_address
+        set default_flag = #{defaultFlag}
+        where client_id = #{clientId} and default_flag = '1'
+    </update>
+
+    <delete id="deleteWxClientAddressById" >
+        delete from wx_client_address where id = #{id}
+    </delete>
+
+    <update id="deleteWxClientAddressByIds" parameterType="String">
+        update wx_client_address set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

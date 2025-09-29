@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProductMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizProduct" id="BizProductResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="productName"    column="product_name"    />
+        <result property="status"    column="status"    />
+        <result property="productNo"    column="product_no"    />
+        <result property="classificationId"    column="classification_id"    />
+        <result property="brand"    column="brand"    />
+        <result property="price"    column="price"    />
+        <result property="sales"    column="sales"    />
+        <result property="stocks"    column="stocks"    />
+        <result property="model"    column="model"    />
+        <result property="specification"    column="specification"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierUserId"    column="supplier_user_id"    />
+        <result property="color"    column="color"    />
+        <result property="material"    column="material"    />
+        <result property="productPackage"    column="product_package"    />
+        <result property="description"    column="description"    />
+        <result property="graphicDescription"    column="graphic_description"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="installFlag"    column="install_flag"    />
+        <result property="customFlag"    column="custom_flag"    />
+        <result property="classificationName"    column="classification_name"    />
+        <result property="supplierName"    column="company"    />
+        <result property="collectFlag"    column="collect_flag"    />
+        <result property="automaticDeliveryDate"    column="automatic_delivery_date"    />
+        <result property="priceUnit"    column="price_unit"    />
+        <result property="inventoryUnit"    column="inventory_unit"    />
+    </resultMap>
+
+    <sql id="selectBizProductVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, product_name, status, product_no, classification_id, brand, price, sales, stocks, model, specification, supplier_id, supplier_user_id, color, material, product_package, description, image_url, install_flag, custom_flag, graphic_description, price_unit, inventory_unit from biz_product
+    </sql>
+
+    <select id="selectBizProductList"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.product_name,
+        t1.status,
+        t1.product_no,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.custom_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name,
+        t3.company
+        from
+        biz_product t1
+        left join biz_product_classification t2 on t1.classification_id = t2.id
+        left join sys_supplier t3 on t1.supplier_id = t3.id
+        <where>
+            and t1.del_flag = '0'
+            <if test="productName != null  and productName != ''"> and t1.product_name like concat('%', #{productName}, '%')</if>
+            <if test="status != null  and status != ''"> and t1.status = #{status}</if>
+            <if test="productNo != null  and productNo != ''"> and t1.product_no = #{productNo}</if>
+            <if test="classificationId != null "> and t1.classification_id = #{classificationId}</if>
+            <if test="brand != null  and brand != ''"> and t1.brand = #{brand}</if>
+            <if test="price != null "> and t1.price = #{price}</if>
+            <if test="sales != null "> and t1.sales = #{sales}</if>
+            <if test="stocks != null "> and t1.stocks = #{stocks}</if>
+            <if test="model != null  and model != ''"> and t1.model = #{model}</if>
+            <if test="specification != null  and specification != ''"> and t1.specification = #{specification}</if>
+            <if test="supplierId != null "> and t1.supplier_id = #{supplierId}</if>
+            <if test="supplierUserId != null "> and t1.supplier_user_id = #{supplierUserId}</if>
+            <if test="color != null  and color != ''"> and t1.color = #{color}</if>
+            <if test="material != null  and material != ''"> and t1.material = #{material}</if>
+            <if test="productPackage != null  and productPackage != ''"> and t1.product_package = #{productPackage}</if>
+            <if test="description != null  and description != ''"> and t1.description = #{description}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and t1.image_url = #{imageUrl}</if>
+            <if test="installFlag != null  and installFlag != ''"> and t1.install_flag = #{installFlag}</if>
+            <if test="customFlag != null  and customFlag != ''"> and t1.custom_flag = #{customFlag}</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="selectByIdList"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.product_name,
+        t1.status,
+        t1.product_no,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.custom_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name,
+        t2.automatic_delivery_date
+        from
+        biz_product t1
+        left join biz_product_classification t2 on t1.classification_id = t2.id
+        <where>
+            and t1.del_flag = '0' and t1.status='1'
+            <if test="productIdList != null ">
+                and t1.id in
+                <foreach collection="productIdList" item="id" index="index" open="(" close=")" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+
+    <select id="selectListByParam"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.product_name,
+        t1.product_no,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.custom_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name,
+        t2.automatic_delivery_date
+        from
+        biz_product t1
+        left join biz_product_classification t2 on t1.classification_id = t2.id
+        <where>
+            and t1.del_flag = '0' and t1.status='1'
+            <foreach collection="list" item="item" open=" and ( " close=")" separator=" or ">
+                (t1.product_name=#{item.materials} and t1.supplier_id=#{item.supplierId})
+            </foreach>
+        </where>
+    </select>
+
+
+    <select id="selectBizProductById"  resultMap="BizProductResult">
+        <include refid="selectBizProductVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBizProductDetail"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.product_name,
+        t1.status,
+        t1.product_no,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.custom_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name,
+        t3.company
+        from
+        biz_product t1
+        left join biz_product_classification t2 on t1.classification_id = t2.id
+        left join sys_supplier t3 on t1.supplier_id = t3.id
+        where t1.del_flag = '0' and t1.id = #{id}
+    </select>
+
+    <select id="selectProductInfo"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.product_name,
+        t1.status,
+        t1.product_no,
+        t1.classification_id,
+        c.classification_name,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t1.custom_flag
+        <if test="clientId!=null">
+            ,
+            (case when t2.id is not null then '1' else '0' end) collect_flag
+        </if>
+        from
+        biz_product t1
+        left join biz_product_classification c on t1.classification_id = c.id
+        <if test="clientId!=null">
+            left join wx_client_collect_record t2 on t1.id = t2.user_id and t2.client_id = #{clientId} and t2.del_flag= '0' and t2.type='3' and t2.is_collect='1'
+        </if>
+        where t1.del_flag = '0' and t1.id = #{id}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        select
+        count(id)
+        from biz_product
+    </select>
+
+    <select id="getProductList" resultMap="BizProductResult">
+        <include refid="selectBizProductVo"/>
+        <where>
+            del_flag = 0
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierUserId != null "> and supplier_user_id = #{supplierUserId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="productNo != null  and productNo != ''"> and product_no = #{productNo}</if>
+            <if test="classificationId != null "> and classification_id = #{classificationId}</if>
+        </where>
+    </select>
+
+    <select id="getProductInfo" resultMap="BizProductResult">
+        <include refid="selectBizProductVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="productName != null  and productName != ''">
+                and (product_name like concat('%',#{productName},'%') or product_name like concat('%',#{productName},'%'))
+            </if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="productList" resultMap="BizProductResult">
+        <include refid="selectBizProductVo"/>
+        <where>
+            del_flag = '0' and status='1'
+            <if test="keyword != null  and keyword != ''"> and product_name like concat('%', #{keyword}, '%') </if>
+            <if test="classificationId != null "> and classification_id = #{classificationId}</if>
+            <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
+            <if test="specification != null  and specification != ''"> and specification = #{specification}</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierUserId != null "> and supplier_user_id = #{supplierUserId}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="material != null  and material != ''"> and material = #{material}</if>
+            <if test="productPackage != null  and productPackage != ''"> and product_package = #{productPackage}</if>
+            <if test="installFlag != null  and installFlag != ''"> and install_flag = #{installFlag}</if>
+            <if test="customFlag != null  and customFlag != ''"> and custom_flag = #{customFlag}</if>
+            <if test="priceMax!=null"> and price &lt;#{priceMax}</if>
+            <if test="priceMin!=null"> and price >= #{priceMin}</if>
+        </where>
+        order by
+        <if test="heatSort!=null and heatSort!=''"> sales ${heatSort}, </if>
+        id desc
+    </select>
+    <select id="supplierList" resultType="com.soft863.biz.domain.BizProduct">
+        select
+            t1.supplier_id as supplierId,
+            max(t2.company) as supplierName
+        from
+            biz_product t1
+                inner join sys_supplier t2 on t1.supplier_id = t2.id
+        where t1.del_flag = '0' and t1.status='1'
+        group by t1.supplier_id
+    </select>
+
+    <insert id="insertBizProduct"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="status != null">status,</if>
+            <if test="productNo != null">product_no,</if>
+            <if test="classificationId != null">classification_id,</if>
+            <if test="brand != null">brand,</if>
+            <if test="price != null">price,</if>
+            <if test="sales != null">sales,</if>
+            <if test="stocks != null">stocks,</if>
+            <if test="model != null">model,</if>
+            <if test="specification != null">specification,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierUserId != null">supplier_user_id,</if>
+            <if test="color != null">color,</if>
+            <if test="material != null">material,</if>
+            <if test="productPackage != null">product_package,</if>
+            <if test="description != null">description,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="installFlag != null">install_flag,</if>
+            <if test="customFlag != null">custom_flag,</if>
+            <if test="graphicDescription != null">graphic_description,</if>
+            <if test="priceUnit != null">price_unit,</if>
+            <if test="inventoryUnit != null">inventory_unit,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="productNo != null">#{productNo},</if>
+            <if test="classificationId != null">#{classificationId},</if>
+            <if test="brand != null">#{brand},</if>
+            <if test="price != null">#{price},</if>
+            <if test="sales != null">#{sales},</if>
+            <if test="stocks != null">#{stocks},</if>
+            <if test="model != null">#{model},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierUserId != null">#{supplierUserId},</if>
+            <if test="color != null">#{color},</if>
+            <if test="material != null">#{material},</if>
+            <if test="productPackage != null">#{productPackage},</if>
+            <if test="description != null">#{description},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="installFlag != null">#{installFlag},</if>
+            <if test="customFlag != null">#{customFlag},</if>
+            <if test="graphicDescription != null">#{graphicDescription},</if>
+            <if test="priceUnit != null">#{priceUnit},</if>
+            <if test="inventoryUnit != null">#{inventoryUnit},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizProduct" >
+        update biz_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="productNo != null">product_no = #{productNo},</if>
+            <if test="classificationId != null">classification_id = #{classificationId},</if>
+            <if test="brand != null">brand = #{brand},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="sales != null">sales = #{sales},</if>
+            <if test="stocks != null">stocks = #{stocks},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierUserId != null">supplier_user_id = #{supplierUserId},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="material != null">material = #{material},</if>
+            <if test="productPackage != null">product_package = #{productPackage},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="installFlag != null">install_flag = #{installFlag},</if>
+            <if test="customFlag != null">custom_flag = #{customFlag},</if>
+            <if test="graphicDescription != null">graphic_description = #{graphicDescription},</if>
+            <if test="priceUnit != null">price_unit = #{priceUnit},</if>
+            <if test="inventoryUnit != null">inventory_unit = #{inventoryUnit},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizProductById" >
+        delete from biz_product where id = #{id}
+    </delete>
+
+    <update id="deleteBizProductByIds" parameterType="String">
+        update biz_product set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="updateByClassification">
+        update biz_product set status=#{status} where classification_id=#{classificationId}
+    </update>
+
+    <update id="batchUpdate">
+        update
+            biz_product
+        set stocks= case <foreach collection="list" item="item">
+                    when product_no=#{item.productNo} then stocks-#{item.productCount}
+                        </foreach>
+                        end,
+        sales= case <foreach collection="list" item="item">
+                    when product_no=#{item.productNo} then sales+#{item.productCount}
+                    </foreach>
+                    end,
+        update_time=now(),
+        update_by=#{updateBy}
+        where <foreach collection="list" item="item" open=" product_no in(" close=")" separator=",">
+                    #{item.productNo}
+                </foreach>
+    </update>
+
+    <update id="batchUpdateByParam">
+        update
+            biz_product
+        set stocks= case <foreach collection="list" item="item">
+                    when product_no=#{item.productNo} then stocks+#{item.productCount}
+                        </foreach>
+                        end,
+        sales= case <foreach collection="list" item="item">
+                    when product_no=#{item.productNo} then sales-#{item.productCount}
+                    </foreach>
+                    end,
+        update_time=now(),
+        update_by=#{updateBy}
+        where <foreach collection="list" item="item" open=" product_no in(" close=")" separator=",">
+                    #{item.productNo}
+                </foreach>
+    </update>
+
+    <select id="getCollectProductList"  resultMap="BizProductResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.product_name,
+        t1.status,
+        t1.product_no,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.product_package,
+        t1.description,
+        t1.graphic_description,
+        t1.image_url,
+        t1.install_flag,
+        t1.custom_flag,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name,
+        t3.company
+        from
+        biz_product t1
+        left join biz_product_classification t2 on t1.classification_id = t2.id
+        left join sys_supplier t3 on t1.supplier_id = t3.id
+        left join wx_client_collect_record c on c.user_id = t1.id and c.del_flag = '0'
+        <where>
+            t1.del_flag = '0'
+            <if test="clientId != null"> and c.client_id = #{clientId}</if>
+        </where>
+    </select>
+
+    <select id="selectByStocks" resultMap="BizProductResult">
+        <include refid="selectBizProductVo"/>
+        where del_flag = '0' and stocks &lt; #{warningStocks} and status = '1'
+    </select>
+</mapper>

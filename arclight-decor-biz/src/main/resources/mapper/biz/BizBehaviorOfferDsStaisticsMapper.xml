@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBehaviorOfferDsStaisticsMapper">
+    
+    <resultMap type="BizBehaviorOfferDsStaistics" id="BizBehaviorOfferDsStaisticsResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="useNum"    column="use_num"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectBizBehaviorOfferDsStaisticsVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, use_num, type from biz_behavior_offer_ds_staistics
+    </sql>
+
+    <select id="selectBizBehaviorOfferDsStaisticsList" parameterType="BizBehaviorOfferDsStaistics" resultMap="BizBehaviorOfferDsStaisticsResult">
+        <include refid="selectBizBehaviorOfferDsStaisticsVo"/>
+        <where>  
+            <if test="useNum != null "> and use_num = #{useNum}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+    
+    <insert id="insertBizBehaviorOfferDsStaistics" parameterType="BizBehaviorOfferDsStaistics" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_behavior_offer_ds_staistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="useNum != null">use_num,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="useNum != null">#{useNum},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <select id="getDownAShare" resultType="com.soft863.biz.domain.vo.BizOfferDownAShareVO">
+        <if test="dateStr == 0">
+            select h.hours as dateStr,ifnull(a.useNum,0) as useNum from biz_hours_info h
+            left join (
+            select count(b.id) as useNum,date_format(b.create_time,'%H') as dateStr from biz_behavior_offer_ds_staistics b
+            where date_format(b.create_time,'%Y%m%d') >= date_format(#{startDate},'%Y%m%d') and
+            date_format(b.create_time,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d') and
+            b.type = #{type}
+            group by date_format(b.create_time,'%H')
+            ) a on h.hours = a.dateStr
+        </if>
+        <if test="dateStr == 1">
+            select h.days as dateStr,ifnull(a.useNum,0) as useNum from biz_days_info h
+            left join (
+            select count(b.id) as useNum,date_format(b.create_time,'%Y-%m-%d') as dateStr from biz_behavior_offer_ds_staistics b
+            where date_format(b.create_time,'%Y%m%d') >= date_format(#{startDate},'%Y%m%d') and
+            date_format(b.create_time,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+            and b.type = #{type}
+            group by date_format(b.create_time,'%Y-%m-%d')) a on h.days = a.dateStr
+            where h.days >= date_format(#{startDate},'%Y%m%d') and h.days <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+        </if>
+        <if test="dateStr == 2">
+            select date_format(h.days,'%Y-%m') as dateStr,ifnull(a.useNum,0) as useNum from biz_days_info h
+            left join (
+            select count(b.id) as useNum,date_format(b.create_time,'%Y-%m') as dateStr from biz_behavior_offer_ds_staistics b
+            where date_format(b.create_time,'%Y%m%d') >= date_format(#{startDate},'%Y%m%d') and
+            date_format(b.create_time,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+            and b.type = #{type}
+            group by date_format(b.create_time,'%Y-%m')) a on date_format(h.days,'%Y-%m') = a.dateStr
+            where h.days >= date_format(#{startDate},'%Y%m%d') and h.days <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+            group by date_format(h.days,'%Y-%m'),a.useNum
+        </if>
+        <if test="dateStr == 3">
+            select date_format(h.days,'%Y') as dateStr,ifnull(a.useNum,0) as useNum from biz_days_info h
+            left join (
+            select count(b.id) as useNum,date_format(b.create_time,'%Y') as dateStr from biz_behavior_offer_ds_staistics b
+            where date_format(b.create_time,'%Y%m%d') >= date_format(#{startDate},'%Y%m%d') and
+            date_format(b.create_time,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+            and b.type = #{type}
+            group by date_format(b.create_time,'%Y')) a on date_format(h.days,'%Y') = a.dateStr
+            where h.days >= date_format(#{startDate},'%Y%m%d') and h.days <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+            group by date_format(h.days,'%Y'),a.useNum
+        </if>
+    </select>
+</mapper>

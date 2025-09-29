@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.system.mapper.SysRegionMapper">
+
+    <resultMap type="com.soft863.system.domain.SysRegion" id="SysRegionResult">
+        <result property="adcode"    column="adcode"    />
+        <result property="name"    column="name"    />
+        <result property="center"    column="center"    />
+        <result property="level"    column="level"    />
+        <result property="parentCode"    column="parent_code"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectSysRegionVo">
+        select adcode, name, center, level, parent_code, create_time, create_by, update_time, update_by, del_flag from sys_region
+    </sql>
+
+    <select id="selectSysRegionList"  resultMap="SysRegionResult">
+        <include refid="selectSysRegionVo"/>
+        <where>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="center != null  and center != ''"> and center = #{center}</if>
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+            <if test="parentCode != null  and parentCode != ''"> and parent_code = #{parentCode}</if>
+        </where>
+    </select>
+
+    <select id="selectSysRegionByAdcode" parameterType="String" resultMap="SysRegionResult">
+        <include refid="selectSysRegionVo"/>
+        where adcode = #{adcode}
+    </select>
+    <select id="selectAll" resultMap="SysRegionResult">
+        with recursive cte as (
+            select adcode, name, center, level, parent_code, create_time, create_by, update_time, update_by, del_flag from sys_region where parent_code = '100000' and del_flag='0'
+            union all
+            select t.adcode, t.name, t.center, t.level, t.parent_code, t.create_time, t.create_by, t.update_time, t.update_by, t.del_flag from sys_region t join cte on t.parent_code = cte.adcode and t.del_flag='0'
+        )
+        select * from cte
+    </select>
+    <select id="getListByParentCode" resultMap="SysRegionResult">
+        select * from sys_region where parent_code = #{parentCode} and del_flag='0'
+    </select>
+
+    <insert id="insertSysRegion" >
+        insert into sys_region
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="adcode != null">adcode,</if>
+            <if test="name != null">name,</if>
+            <if test="center != null">center,</if>
+            <if test="level != null">level,</if>
+            <if test="parentCode != null">parent_code,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="adcode != null">#{adcode},</if>
+            <if test="name != null">#{name},</if>
+            <if test="center != null">#{center},</if>
+            <if test="level != null">#{level},</if>
+            <if test="parentCode != null">#{parentCode},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysRegion" >
+        update sys_region
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="center != null">center = #{center},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="parentCode != null">parent_code = #{parentCode},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where adcode = #{adcode}
+    </update>
+
+    <delete id="deleteSysRegionByAdcode" parameterType="String">
+        delete from sys_region where adcode = #{adcode}
+    </delete>
+
+    <delete id="deleteSysRegionByAdcodes" parameterType="String">
+        delete from sys_region where adcode in
+        <foreach item="adcode" collection="array" open="(" separator="," close=")">
+            #{adcode}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizMeasureHouseClockInMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizMeasureHouseClockIn" id="BizMeasureHouseClockInResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="appointId"    column="appoint_id"    />
+        <result property="architectUserId"    column="architect_user_id"    />
+        <result property="location"    column="location"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="address"    column="address"    />
+        <result property="architectName"    column="architect_name"    />
+    </resultMap>
+
+    <sql id="selectBizMeasureHouseClockInVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, appoint_id, architect_user_id, location, image_url, address from biz_measure_house_clock_in
+    </sql>
+
+    <select id="selectBizMeasureHouseClockInList"  resultMap="BizMeasureHouseClockInResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.appoint_id,
+        t1.architect_user_id,
+        t1.location,
+        t1.image_url,
+        t1.address,
+        t2.nick_name as architect_name
+        from
+        biz_measure_house_clock_in t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <where>
+            and t1.del_flag = '0'
+            <if test="appointId != null "> and t1.appoint_id = #{appointId}</if>
+            <if test="architectUserId != null "> and t1.architect_user_id = #{architectUserId}</if>
+            <if test="location != null  and location != ''"> and t1.location = #{location}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and t1.image_url = #{imageUrl}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectBizMeasureHouseClockInById" parameterType="Long" resultMap="BizMeasureHouseClockInResult">
+        <include refid="selectBizMeasureHouseClockInVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizMeasureHouseClockIn"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_measure_house_clock_in
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="appointId != null">appoint_id,</if>
+            <if test="architectUserId != null">architect_user_id,</if>
+            <if test="location != null">location,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="address != null">address,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="appointId != null">#{appointId},</if>
+            <if test="architectUserId != null">#{architectUserId},</if>
+            <if test="location != null">#{location},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="address != null">#{address},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizMeasureHouseClockIn" >
+        update biz_measure_house_clock_in
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="appointId != null">appoint_id = #{appointId},</if>
+            <if test="architectUserId != null">architect_user_id = #{architectUserId},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="address != null">address = #{address},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizMeasureHouseClockInById" parameterType="Long">
+        delete from biz_measure_house_clock_in where id = #{id}
+    </delete>
+
+    <delete id="deleteBizMeasureHouseClockInByIds" parameterType="String">
+        delete from biz_measure_house_clock_in where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

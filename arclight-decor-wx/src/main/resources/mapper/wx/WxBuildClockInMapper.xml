@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxBuildClockInMapper">
+    
+    <resultMap type="WxBuildClockIn" id="WxBuildClockInResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="type"    column="type"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="address"    column="address"    />
+        <result property="url"    column="url"    />
+        <result property="item"    column="item"    />
+        <result property="context"    column="context"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="roleKey"    column="role_key"    />
+    </resultMap>
+
+    <sql id="selectWxBuildClockInVo">
+        select c.*,s.item,GROUP_CONCAT(s.context) as context,u.nick_name,sr.role_key from wx_build_clock_in c
+        left join biz_project_info b on b.id = c.project_id and b.del_flag = 0
+        left join biz_project_schedule s on s.project_code = b.project_code and
+        s.del_flag = 0 and date_format(s.start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(c.create_time,'%Y%m%d') and
+        date_format(s.end_date,'%Y%m%d') >= date_format(c.create_time,'%Y%m%d')
+        left join sys_user u on u.user_id = c.user_id and u.del_flag = 0
+        left join sys_user_role r on r.user_id = u.user_id
+        left join sys_role sr on sr.role_id = r.role_id
+    </sql>
+
+    <select id="selectWxBuildClockInList" parameterType="WxBuildClockIn" resultMap="WxBuildClockInResult">
+        <include refid="selectWxBuildClockInVo"/>
+        <where> c.del_flag = 0
+            <if test="type != null  and type != ''"> and c.type = #{type}</if>
+            <if test="item != null  and item != ''"> and s.item = #{item}</if>
+            <if test="projectId != null "> and c.project_id = #{projectId}</if>
+            <if test="userId != null "> and c.user_id = #{userId}</if>
+            <if test="address != null  and address != ''"> and c.address = #{address}</if>
+            <if test="url != null  and url != ''"> and c.url = #{url}</if>
+            <if test="roleKey != null  and roleKey != ''"> and sr.role_key = #{roleKey}</if>
+        </where>
+        group by c.id,c.create_time,c.create_by,c.update_time,c.update_by,c.del_flag,c.`type`,
+        c.project_id,c.user_id ,c.address ,c.url,s.item,sr.role_key
+    </select>
+    
+    <select id="selectWxBuildClockInById" parameterType="Long" resultMap="WxBuildClockInResult">
+        <include refid="selectWxBuildClockInVo"/>
+        where c.id = #{id}
+        group by c.id,c.create_time,c.create_by,c.update_time,c.update_by,c.del_flag,c.`type`,
+        c.project_id,c.user_id ,c.address ,c.url,s.item,sr.role_key
+    </select>
+
+    <insert id="insertWxBuildClockIn" parameterType="WxBuildClockIn" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_build_clock_in
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="type != null">type,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="address != null">address,</if>
+            <if test="url != null">url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="type != null">#{type},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="address != null">#{address},</if>
+            <if test="url != null">#{url},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxBuildClockIn" parameterType="WxBuildClockIn">
+        update wx_build_clock_in
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxBuildClockInById" parameterType="Long">
+        delete from wx_build_clock_in where id = #{id}
+    </delete>
+
+    <delete id="deleteWxBuildClockInByIds" parameterType="String">
+        delete from wx_build_clock_in where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getClockInfo" resultType="com.soft863.wx.domain.vo.WxClockRecordVO">
+        select min(a.start_date) startDate,max(a.end_date) endDate from biz_project_schedule a
+        left join biz_project_info b on b.project_code = a.project_code and b.del_flag = 0
+        <where>  a.del_flag = 0
+            <if test="item != null and item != ''"> and a.item = #{item}</if>
+            <if test="projectId != null "> and b.id = #{projectId}</if>
+        </where>
+    </select>
+
+    <select id="getBuildClockInList" resultMap="WxBuildClockInResult">
+        <include refid="selectWxBuildClockInVo"/>
+        <where> c.del_flag = 0 and sr.role_key in('foreman','worker')
+            <if test="projectId != null "> and c.project_id = #{projectId}</if>
+            <if test="item != null and item != ''"> and s.item = #{item}</if>
+        </where>
+        group by c.id,c.create_time,c.create_by,c.update_time,c.update_by,c.del_flag,c.`type`,
+        c.project_id,c.user_id ,c.address ,c.url,s.item,sr.role_key
+    </select>
+</mapper>

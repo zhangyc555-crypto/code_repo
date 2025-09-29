@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBehaviorClientActiveStaisticsMapper">
+    
+    <resultMap type="BizBehaviorClientActiveStaistics" id="BizBehaviorClientActiveStaisticsResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="activeNum"    column="active_num"    />
+        <result property="clientId"    column="client_id"    />
+    </resultMap>
+
+    <sql id="selectBizBehaviorClientActiveStaisticsVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, active_num from biz_behavior_client_active_staistics
+    </sql>
+
+    <select id="selectBizBehaviorClientActiveStaisticsList" parameterType="BizBehaviorClientActiveStaistics" resultMap="BizBehaviorClientActiveStaisticsResult">
+        <include refid="selectBizBehaviorClientActiveStaisticsVo"/>
+        <where>  
+            <if test="activeNum != null "> and active_num = #{activeNum}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizBehaviorClientActiveStaisticsById" parameterType="Long" resultMap="BizBehaviorClientActiveStaisticsResult">
+        <include refid="selectBizBehaviorClientActiveStaisticsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizBehaviorClientActiveStaistics" parameterType="BizBehaviorClientActiveStaistics" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_behavior_client_active_staistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="activeNum != null">active_num,</if>
+            <if test="clientId != null">client_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="activeNum != null">#{activeNum},</if>
+            <if test="clientId != null">#{clientId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBehaviorClientActiveStaistics" parameterType="BizBehaviorClientActiveStaistics">
+        update biz_behavior_client_active_staistics
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="activeNum != null">active_num = #{activeNum},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBehaviorClientActiveStaisticsById" parameterType="Long">
+        delete from biz_behavior_client_active_staistics where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBehaviorClientActiveStaisticsByIds" parameterType="String">
+        delete from biz_behavior_client_active_staistics where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getClientActiveStatistic" resultType="com.soft863.biz.domain.vo.BizClientActiveVO">
+        select count(*) as todayActiveNum,
+        (select count(*) from biz_behavior_client_active_staistics b
+        where date_format(b.create_time,'%Y%m')  = date_format(now(),'%Y%m')) as monthActiveNum,
+        (select count(*) from wx_client wc) as registerNum,
+        (select count(*) from wx_client wc
+        where date_format(wc.create_time,'%Y%m%d')  = date_format(now(),'%Y%m%d')) as todayRegisterNum
+        from biz_behavior_client_active_staistics b
+        where date_format(b.create_time,'%Y%m%d')  = date_format(now(),'%Y%m%d')
+    </select>
+
+    <select id="getClientActive" resultMap="BizBehaviorClientActiveStaisticsResult">
+        select * from biz_behavior_client_active_staistics
+        where del_flag = 0 and DATE_FORMAT(create_time,'%Y%m%d') = DATE_FORMAT(now(),'%Y%m%d')
+        and client_id = #{clientId}
+    </select>
+</mapper>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildEvaluateFileMapper">
+    
+    <resultMap type="BizBuildEvaluateFile" id="BizBuildEvaluateFileResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="evaluateId"    column="evaluate_id"    />
+        <result property="url"    column="url"    />
+    </resultMap>
+
+    <sql id="selectBizBuildEvaluateFileVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, evaluate_id, url from biz_build_evaluate_file
+    </sql>
+
+    <select id="selectBizBuildEvaluateFileList" parameterType="BizBuildEvaluateFile" resultMap="BizBuildEvaluateFileResult">
+        <include refid="selectBizBuildEvaluateFileVo"/>
+        <where>  
+            <if test="evaluateId != null "> and evaluate_id = #{evaluateId}</if>
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizBuildEvaluateFileById" parameterType="Long" resultMap="BizBuildEvaluateFileResult">
+        <include refid="selectBizBuildEvaluateFileVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizBuildEvaluateFile" parameterType="BizBuildEvaluateFile" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_evaluate_file
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="evaluateId != null">evaluate_id,</if>
+            <if test="url != null">url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="evaluateId != null">#{evaluateId},</if>
+            <if test="url != null">#{url},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildEvaluateFile" parameterType="BizBuildEvaluateFile">
+        update biz_build_evaluate_file
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="evaluateId != null">evaluate_id = #{evaluateId},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildEvaluateFileById" parameterType="Long">
+        delete from biz_build_evaluate_file where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildEvaluateFileByIds" parameterType="String">
+        delete from biz_build_evaluate_file where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

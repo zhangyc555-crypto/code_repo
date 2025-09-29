@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.system.mapper.SysMessageSettingsMapper">
+
+    <resultMap type="com.soft863.system.domain.SysMessageSettings" id="SysMessageSettingsResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="code"    column="code"    />
+        <result property="type"    column="type"    />
+        <result property="templateContent"    column="template_content"    />
+        <result property="status"    column="status"    />
+        <result property="wxMaFlag"    column="wx_ma_flag"    />
+        <result property="wxCpFlag"    column="wx_cp_flag"    />
+    </resultMap>
+
+    <sql id="selectSysMessageSettingsVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, code, type, template_content, status, message_flag, wx_ma_flag, wx_cp_flag from sys_message_settings
+    </sql>
+
+    <select id="selectSysMessageSettingsList"  resultMap="SysMessageSettingsResult">
+        <include refid="selectSysMessageSettingsVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="code != null  and code != ''"> and code like concat('%',#{code},'%')</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="templateContent != null  and templateContent != ''"> and template_content = #{templateContent}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="messageFlag != null  and messageFlag != ''"> and message_flag = #{messageFlag}</if>
+            <if test="wxMaFlag != null  and wxMaFlag != ''"> and wx_ma_flag = #{wxMaFlag}</if>
+            <if test="wxCpFlag != null  and wxCpFlag != ''"> and wx_cp_flag = #{wxCpFlag}</if>
+        </where>
+    </select>
+
+    <select id="selectSysMessageSettingsById"  resultMap="SysMessageSettingsResult">
+        <include refid="selectSysMessageSettingsVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByCode"  resultMap="SysMessageSettingsResult">
+        <include refid="selectSysMessageSettingsVo"/>
+        where code = #{code}
+    </select>
+
+    <insert id="insertSysMessageSettings"  useGeneratedKeys="true" keyProperty="id">
+        insert into sys_message_settings
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="code != null">code,</if>
+            <if test="type != null">type,</if>
+            <if test="templateContent != null">template_content,</if>
+            <if test="status != null">status,</if>
+            <if test="messageFlag != null">message_flag,</if>
+            <if test="wxMaFlag != null">wx_ma_flag,</if>
+            <if test="wxCpFlag != null">wx_cp_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="code != null">#{code},</if>
+            <if test="type != null">#{type},</if>
+            <if test="templateContent != null">#{templateContent},</if>
+            <if test="status != null">#{status},</if>
+            <if test="messageFlag != null">#{messageFlag},</if>
+            <if test="wxMaFlag != null">#{wxMaFlag},</if>
+            <if test="wxCpFlag != null">#{wxCpFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSysMessageSettings" >
+        update sys_message_settings
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="templateContent != null">template_content = #{templateContent},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="messageFlag != null">message_flag = #{messageFlag},</if>
+            <if test="wxMaFlag != null">wx_ma_flag = #{wxMaFlag},</if>
+            <if test="wxCpFlag != null">wx_cp_flag = #{wxCpFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteSysMessageSettingsById" >
+        update sys_message_settings set del_flag='1' where id = #{id}
+    </update>
+
+    <update id="deleteSysMessageSettingsByIds" parameterType="String">
+        update sys_message_settings set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

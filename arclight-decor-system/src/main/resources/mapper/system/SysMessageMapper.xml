@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.system.mapper.SysMessageMapper">
+
+    <resultMap type="com.soft863.system.domain.SysMessage" id="SysMessageResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="type"    column="type"    />
+        <result property="content"    column="content"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="receiverId"    column="receiver_id"    />
+        <result property="sender"    column="sender"    />
+        <result property="projectCode"    column="project_code"    />
+    </resultMap>
+
+    <sql id="selectSysMessageVo">
+        select id, title, type, content, status, create_by, create_time, update_by, update_time, remark, receiver_id, sender,project_code from sys_message
+    </sql>
+
+    <select id="selectSysMessageList"  resultMap="SysMessageResult">
+        <include refid="selectSysMessageVo"/>
+        <where> del_flag = 0
+            <if test="title != null  and title != ''"> and title like concat('%',#{title},'%') </if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="receiverId != null "> and receiver_id = #{receiverId}</if>
+            <if test="sender != null "> and sender = #{sender}</if>
+            <if test="projectCode != null "> and project_code = #{projectCode}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectSysMessageById" parameterType="Long" resultMap="SysMessageResult">
+        <include refid="selectSysMessageVo"/>
+        where id = #{id}
+    </select>
+    <select id="getUnreadCount" resultType="java.lang.Integer">
+        select count(id) from sys_message
+        where receiver_id = #{receiverId} and status = 0
+    </select>
+
+    <insert id="insertSysMessage"  useGeneratedKeys="true" keyProperty="id">
+        insert into sys_message
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="content != null">content,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="receiverId != null">receiver_id,</if>
+            <if test="sender != null">sender,</if>
+            <if test="projectCode != null">project_code,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="content != null">#{content},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="receiverId != null">#{receiverId},</if>
+            <if test="sender != null">#{sender},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsert"  useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_message (
+        title, type, content,
+        create_by, create_time, update_by, update_time,
+        remark, receiver_id, sender, project_code
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.title},
+            #{item.type},
+            #{item.content},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark},
+            #{item.receiverId},
+            #{item.sender},
+            #{item.projectCode}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateSysMessage" >
+        update sys_message
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="receiverId != null">receiver_id = #{receiverId},</if>
+            <if test="sender != null">sender = #{sender},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateByReceiverId" >
+        update sys_message
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="receiverId != null">receiver_id = #{receiverId},</if>
+            <if test="sender != null">sender = #{sender},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+        </trim>
+        where receiver_id = #{receiverId}
+    </update>
+
+    <delete id="deleteSysMessageById" parameterType="Long">
+        delete from sys_message where id = #{id}
+    </delete>
+
+    <delete id="deleteSysMessageByIds" parameterType="String">
+        delete from sys_message where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

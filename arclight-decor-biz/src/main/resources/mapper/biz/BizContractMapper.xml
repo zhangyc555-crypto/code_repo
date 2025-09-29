@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizContractMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizContract" id="BizContractResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="contractCode"    column="contract_code"    />
+        <result property="contractName"    column="contract_name"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="contactPhone"    column="contact_phone"    />
+    </resultMap>
+
+    <resultMap type="com.soft863.biz.domain.response.BizContractVO" id="BizContractVOResult">
+        <result property="id"    column="id"    />
+        <result property="contractCode"    column="contract_code"    />
+        <result property="contractName"    column="contract_name"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <collection property="bizContractFileList" ofType="com.soft863.biz.domain.BizContractFile">
+            <result property="url"    column="url"    />
+            <result property="fileName"    column="file_name"    />
+        </collection>
+    </resultMap>
+
+    <sql id="selectBizContractVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, contract_code, contract_name, project_id, sign_date, customer_name,client_id, contact_phone from biz_contract
+    </sql>
+
+    <select id="selectBizContractList" resultMap="BizContractVOResult">
+        select
+            t1.id,
+            t1.contract_code,
+            t1.contract_name,
+            t1.project_id,
+            t1.sign_date,
+            t1.customer_name,
+            t1.client_id,
+            t1.contact_phone,
+            t2.project_name
+        from
+        biz_contract t1
+        left join biz_project_info t2 on t1.project_id = t2.id and t2.del_flag = '0'
+        <where>
+            and t1.del_flag = '0'
+            <if test="contractCode != null  and contractCode != ''"> and t1.contract_code like concat('%', #{contractCode}, '%')</if>
+            <if test="contractName != null  and contractName != ''"> and t1.contract_name like concat('%', #{contractName}, '%')</if>
+            <if test="projectId != null "> and t2.project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and t2.project_name like concat('%', #{projectName}, '%')</if>
+            <if test="params.beginSignDate != null and params.beginSignDate != '' and params.endSignDate != null and params.endSignDate != ''"> and t1.sign_date between #{params.beginSignDate} and #{params.endSignDate}</if>
+            <if test="customerName != null  and customerName != ''"> and t1.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="contactPhone != null  and contactPhone != ''"> and t1.contact_phone like concat('%', #{contactPhone}, '%')</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getListByClientId" resultMap="BizContractVOResult">
+        select
+            t1.id,
+            t1.contract_code,
+            t1.contract_name,
+            t1.project_id,
+            t1.sign_date,
+            t1.customer_name,
+            t1.client_id,
+            t1.contact_phone
+        from
+        biz_contract t1
+        <where>
+            and t1.del_flag = '0'  and t1.project_id is null
+            <if test="clientId != null"> and t1.client_id=#{clientId}</if>
+            <if test="contractCode != null  and contractCode != ''"> and t1.contract_code like concat('%', #{contractCode}, '%')</if>
+            <if test="contractName != null  and contractName != ''"> and t1.contract_name like concat('%', #{contractName}, '%')</if>
+            <if test="params.beginSignDate != null and params.beginSignDate != '' and params.endSignDate != null and params.endSignDate != ''"> and t1.sign_date between #{params.beginSignDate} and #{params.endSignDate}</if>
+            <if test="customerName != null  and customerName != ''"> and t1.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="contactPhone != null  and contactPhone != ''"> and t1.contact_phone like concat('%', #{contactPhone}, '%')</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getBizContractList" resultMap="BizContractResult">
+        <include refid="selectBizContractVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="contractCode != null  and contractCode != ''"> and contract_code=#{contractCode}</if>
+            <if test="id != null"> and id&lt;>#{id}</if>
+        </where>
+    </select>
+
+    <select id="selectBizContractById" parameterType="Long" resultMap="BizContractResult">
+        <include refid="selectBizContractVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBizContractDetail" parameterType="Long" resultMap="BizContractVOResult">
+        select
+            t1.id,
+            t1.contract_code,
+            t1.contract_name,
+            t1.project_id,
+            t1.sign_date,
+            t1.customer_name,
+            t1.client_id,
+            t1.contact_phone,
+            t2.url,
+            t2.file_name,
+            t3.project_name
+        from
+            biz_contract t1
+                left join biz_contract_file t2 on t1.id = t2.contract_id and t2.del_flag = '0'
+                left join biz_project_info t3 on t1.project_id = t3.id and t2.del_flag = '0'
+        where t1.id = #{id} and t1.del_flag = '0'
+    </select>
+
+    <insert id="insertBizContract" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_contract
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="contractCode != null">contract_code,</if>
+            <if test="contractName != null">contract_name,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="contractCode != null">#{contractCode},</if>
+            <if test="contractName != null">#{contractName},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizContract" >
+        update biz_contract
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="contractCode != null">contract_code = #{contractCode},</if>
+            <if test="contractName != null">contract_name = #{contractName},</if>
+           project_id = #{projectId},
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizContractById" parameterType="Long">
+        delete from biz_contract where id = #{id}
+    </delete>
+
+    <update id="deleteBizContractByIds" parameterType="String">
+        update biz_contract set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="updateProjectId" >
+        update biz_contract set project_id=#{projectId} where del_flag='0' and id in
+        <foreach item="item" collection="idList" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+
+    <update id="deleteProjectId">
+        update biz_contract set project_id=null where del_flag='0' and project_id in
+        <foreach item="item" collection="projectIdList" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+</mapper>

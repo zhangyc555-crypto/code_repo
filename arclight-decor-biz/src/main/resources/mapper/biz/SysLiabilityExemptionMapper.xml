@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.SysLiabilityExemptionMapper">
+    
+    <resultMap type="SysLiabilityExemption" id="SysLiabilityExemptionResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="context"    column="context"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectSysLiabilityExemptionVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, context, `type` from sys_liability_exemption
+    </sql>
+
+    <select id="selectSysLiabilityExemptionList" parameterType="SysLiabilityExemption" resultMap="SysLiabilityExemptionResult">
+        <include refid="selectSysLiabilityExemptionVo"/>
+        <where>
+            <if test="context != null  and context != ''"> and context = #{context}</if>
+            <if test="type != null  and type != ''"> and `type` = #{type}</if>
+        </where>
+    </select>
+
+    <select id="selectSysLiabilityExemptionByType" parameterType="String" resultMap="SysLiabilityExemptionResult">
+        <include refid="selectSysLiabilityExemptionVo"/>
+        where `type` = #{type}
+    </select>
+
+    <insert id="insertSysLiabilityExemption" parameterType="SysLiabilityExemption" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_liability_exemption
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="context != null">context,</if>
+            <if test="type != null">`type`,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="context != null">#{context},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysLiabilityExemption" parameterType="SysLiabilityExemption">
+        update sys_liability_exemption
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="context != null">context = #{context},</if>
+        </trim>
+        where `type` = #{type}
+    </update>
+
+</mapper>

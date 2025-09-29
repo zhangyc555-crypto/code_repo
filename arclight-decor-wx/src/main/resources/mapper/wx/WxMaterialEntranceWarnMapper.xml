@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxMaterialEntranceWarnMapper">
+    
+    <resultMap type="WxMaterialEntranceWarn" id="WxMaterialEntranceWarnResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="item"    column="item"    />
+        <result property="warnDay"    column="warn_day"    />
+    </resultMap>
+
+    <sql id="selectWxMaterialEntranceWarnVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, project_code, item, warn_day from wx_material_entrance_warn
+    </sql>
+
+    <select id="selectWxMaterialEntranceWarnList" parameterType="WxMaterialEntranceWarn" resultMap="WxMaterialEntranceWarnResult">
+        <include refid="selectWxMaterialEntranceWarnVo"/>
+        <where> del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="item != null  and item != ''"> and item = #{item}</if>
+            <if test="warnDay != null "> and warn_day = #{warnDay}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxMaterialEntranceWarnById" parameterType="Long" resultMap="WxMaterialEntranceWarnResult">
+        <include refid="selectWxMaterialEntranceWarnVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxMaterialEntranceWarn" parameterType="WxMaterialEntranceWarn" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_material_entrance_warn
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="projectCode != null">project_code,</if>
+            <if test="item != null">item,</if>
+            <if test="warnDay != null">warn_day,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+            <if test="item != null">#{item},</if>
+            <if test="warnDay != null">#{warnDay},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxMaterialEntranceWarn" parameterType="WxMaterialEntranceWarn">
+        update wx_material_entrance_warn
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="warnDay != null">warn_day = #{warnDay},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxMaterialEntranceWarnById" parameterType="Long">
+        delete from wx_material_entrance_warn where id = #{id}
+    </delete>
+
+    <delete id="deleteWxMaterialEntranceWarnByIds" parameterType="String">
+        delete from wx_material_entrance_warn where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getEntranceWarn" resultType="com.soft863.wx.domain.vo.WxMaterialEntranceWarnVO">
+        select min(a.id) as id,min(a.item) as item,ifnull(a.warn_day,0) as warnDay,min(b.start_date) as startDate,max(b.end_date) as endDate from biz_project_schedule b
+        left join wx_material_entrance_warn a on a.project_code = b.project_code and a.item = b.item and a.del_flag = 0
+        <where> b.del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and b.project_code = #{projectCode}</if>
+            <if test="item != null  and item != ''"> and b.item = #{item}</if>
+        </where>
+        group by a.warn_day
+    </select>
+
+    <select id="getEntranceWarnList" resultType="com.soft863.wx.domain.vo.WxMaterialScheduleWarnVO">
+        select b.id,b.project_code as projectCode,a.item,a.warn_day as warnDay,b.start_date as startDate,b.end_date as endDate,b.context,
+        b.client_phone as clientPhone,c.id as clientId,b.supper_id as supperId,b.majordomo_id as majordomoId,b.overman_id as overManId from biz_project_schedule b
+        left join wx_material_entrance_warn a on a.project_code = b.project_code and a.item = b.item
+        left join wx_client c on b.client_phone = c.phone and c.del_flag = 0
+        <where> a.del_flag = 0 and b.del_flag = 0 and a.warn_day is not null
+            <if test="projectCode != null  and projectCode != ''"> and a.project_code = #{projectCode}</if>
+        </where>
+    </select>
+</mapper>

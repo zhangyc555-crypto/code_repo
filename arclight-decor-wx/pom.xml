@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>arclight-decor</artifactId>
+        <groupId>com.soft863</groupId>
+        <version>3.8.9</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>arclight-decor-wx</artifactId>
+
+
+    <dependencies>
+        <!-- 通用工具-->
+        <dependency>
+            <groupId>com.soft863</groupId>
+            <artifactId>arclight-decor-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.soft863</groupId>
+            <artifactId>arclight-decor-biz</artifactId>
+            <version>3.8.9</version>
+            <scope>compile</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

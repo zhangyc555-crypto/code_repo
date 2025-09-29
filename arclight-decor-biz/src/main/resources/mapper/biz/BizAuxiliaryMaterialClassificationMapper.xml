@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizAuxiliaryMaterialClassificationMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizAuxiliaryMaterialClassification" id="BizAuxiliaryMaterialClassificationResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="level"    column="level"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="classificationName"    column="classification_name"    />
+        <result property="status"    column="status"    />
+        <collection property="children" ofType="com.soft863.biz.domain.BizAuxiliaryMaterialClassification">
+            <result property="id"    column="child_id"    />
+            <result property="classificationName"    column="child_classification_name"    />
+            <result property="status"    column="child_status"    />
+            <result property="level"    column="child_level"    />
+            <result property="parentId"    column="child_parent_id"    />
+        </collection>
+    </resultMap>
+
+    <sql id="selectBizAuxiliaryMaterialClassificationVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, level, parent_id, classification_name, status from biz_auxiliary_material_classification
+    </sql>
+
+    <select id="selectBizAuxiliaryMaterialClassificationList"  resultMap="BizAuxiliaryMaterialClassificationResult">
+        <include refid="selectBizAuxiliaryMaterialClassificationVo"/>
+        <where>
+            <if test="level != null "> and level = #{level}</if>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="classificationName != null  and classificationName != ''"> and classification_name like concat('%', #{classificationName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="getBizAuxiliaryMaterialClassificationList"  resultMap="BizAuxiliaryMaterialClassificationResult">
+        <include refid="selectBizAuxiliaryMaterialClassificationVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="classificationName != null  and classificationName != ''"> and classification_name=#{classificationName}</if>
+            <if test="id != null"> and id&lt;>#{id}</if>
+        </where>
+    </select>
+
+    <select id="selectAll"  resultMap="BizAuxiliaryMaterialClassificationResult">
+        select
+        t1.id,
+        t1.level,
+        t1.parent_id,
+        t1.classification_name,
+        t1.status,
+        t2.id child_id,
+        t2.classification_name child_classification_name,
+        t2.status child_status,
+        t2.level child_level,
+        t2.parent_id child_parent_id
+        from
+        biz_auxiliary_material_classification t1
+        left join biz_auxiliary_material_classification t2 on t1.id = t2.parent_id and t2.del_flag = '0'
+        <if test="status != null"> and t2.status=#{status}</if>
+        where
+             t1.del_flag = '0' and t1.level=1
+        <if test="status != null"> and t1.status=#{status}</if>
+        order by t1.id asc,t2.id asc
+    </select>
+
+    <select id="selectBizAuxiliaryMaterialClassificationById" parameterType="Long" resultMap="BizAuxiliaryMaterialClassificationResult">
+        <include refid="selectBizAuxiliaryMaterialClassificationVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="getList" resultMap="BizAuxiliaryMaterialClassificationResult">
+        <include refid="selectBizAuxiliaryMaterialClassificationVo"/>
+        where del_flag = '0'
+        <if test="parentId != null">and parent_id = #{parentId}</if>
+        <if test="parentId == null">and level = 1</if>
+        <if test="level !=null">and  #{level}</if>
+        <if test="status != null">and status = #{status}</if>
+    </select>
+
+    <insert id="insertBizAuxiliaryMaterialClassification"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_auxiliary_material_classification
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="level != null">level,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="classificationName != null">classification_name,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="level != null">#{level},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="classificationName != null">#{classificationName},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizAuxiliaryMaterialClassification" >
+        update biz_auxiliary_material_classification
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="classificationName != null">classification_name = #{classificationName},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateByParentId" >
+        update biz_auxiliary_material_classification
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="classificationName != null">classification_name = #{classificationName},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where parent_id = #{parentId}
+    </update>
+
+    <delete id="deleteBizAuxiliaryMaterialClassificationById" parameterType="Long">
+        delete from biz_auxiliary_material_classification where id = #{id}
+    </delete>
+
+    <delete id="deleteBizAuxiliaryMaterialClassificationByIds" parameterType="String">
+        delete from biz_auxiliary_material_classification where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

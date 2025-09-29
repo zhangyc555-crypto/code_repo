@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxFitmentOfferMapper">
+    
+    <resultMap type="WxFitmentOffer" id="WxFitmentOfferResult">
+        <result property="id"    column="id"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="fitmentType"    column="fitment_type"    />
+        <result property="houseType"    column="house_type"    />
+        <result property="houseTypeName"    column="house_type_name"    />
+        <result property="houseArea"    column="house_area"    />
+        <result property="fitmentStyle"    column="fitment_style"    />
+        <result property="isElevator"    column="is_elevator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectWxFitmentOfferVo">
+        select id, client_id, fitment_type, house_type, house_area, fitment_style, is_elevator
+         , create_time, create_by, update_time, update_by, del_flag,house_type_name from wx_fitment_offer
+    </sql>
+
+    <select id="selectWxFitmentOfferList" parameterType="WxFitmentOffer" resultMap="WxFitmentOfferResult">
+        <include refid="selectWxFitmentOfferVo"/>
+        <where>  del_flag = 0
+            <if test="clientId != null "> and client_id = #{clientId}</if>
+            <if test="fitmentType != null  and fitmentType != ''"> and fitment_type = #{fitmentType}</if>
+            <if test="houseType != null  and houseType != ''"> and house_type = #{houseType}</if>
+            <if test="houseArea != null "> and house_area = #{houseArea}</if>
+            <if test="fitmentStyle != null  and fitmentStyle != ''"> and fitment_style = #{fitmentStyle}</if>
+            <if test="isElevator != null  and isElevator != ''"> and is_elevator = #{isElevator}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxFitmentOfferById" parameterType="Long" resultMap="WxFitmentOfferResult">
+        <include refid="selectWxFitmentOfferVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxFitmentOffer" parameterType="WxFitmentOffer" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_fitment_offer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clientId != null">client_id,</if>
+            <if test="fitmentType != null">fitment_type,</if>
+            <if test="houseType != null">house_type,</if>
+            <if test="houseTypeName != null">house_type_name,</if>
+            <if test="houseArea != null">house_area,</if>
+            <if test="fitmentStyle != null">fitment_style,</if>
+            <if test="isElevator != null">is_elevator,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clientId != null">#{clientId},</if>
+            <if test="fitmentType != null">#{fitmentType},</if>
+            <if test="houseType != null">#{houseType},</if>
+            <if test="houseTypeName != null">#{houseTypeName},</if>
+            <if test="houseArea != null">#{houseArea},</if>
+            <if test="fitmentStyle != null">#{fitmentStyle},</if>
+            <if test="isElevator != null">#{isElevator},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxFitmentOffer" parameterType="WxFitmentOffer">
+        update wx_fitment_offer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="fitmentType != null">fitment_type = #{fitmentType},</if>
+            <if test="houseType != null">house_type = #{houseType},</if>
+            <if test="houseTypeName != null">house_type_name = #{houseTypeName},</if>
+            <if test="houseArea != null">house_area = #{houseArea},</if>
+            <if test="fitmentStyle != null">fitment_style = #{fitmentStyle},</if>
+            <if test="isElevator != null">is_elevator = #{isElevator},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxFitmentOfferById" parameterType="Long">
+        delete from wx_fitment_offer where id = #{id}
+    </delete>
+
+    <delete id="deleteWxFitmentOfferByIds" parameterType="String">
+        delete from wx_fitment_offer where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="getClientOfferItem" parameterType="WxFitmentOffer" resultMap="WxFitmentOfferResult">
+        <include refid="selectWxFitmentOfferVo"/>
+        <where>  del_flag = 0
+            <if test="clientId != null "> and client_id = #{clientId}</if>
+            <if test="fitmentType != null  and fitmentType != ''"> and fitment_type = #{fitmentType}</if>
+            <if test="houseType != null  and houseType != ''"> and house_type = #{houseType}</if>
+            <if test="houseArea != null "> and house_area = #{houseArea}</if>
+            <if test="fitmentStyle != null  and fitmentStyle != ''"> and fitment_style = #{fitmentStyle}</if>
+            <if test="isElevator != null  and isElevator != ''"> and is_elevator = #{isElevator}</if>
+        </where>
+    </select>
+</mapper>

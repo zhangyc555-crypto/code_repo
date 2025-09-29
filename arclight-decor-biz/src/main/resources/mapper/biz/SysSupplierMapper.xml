@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.SysSupplierMapper">
+
+    <resultMap type="SysSupplier" id="SysSupplierResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="company"    column="company"    />
+        <result property="companyAddress"    column="company_address"    />
+        <result property="socialCreditCode"    column="social_credit_code"    />
+        <result property="businessLicense"    column="business_license"    />
+        <result property="buildDate"    column="build_date"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="auditRemark"    column="audit_remark"    />
+        <result property="status"    column="status"    />
+        <result property="manageScope"    column="manage_scope"    />
+        <result property="manageStatus"    column="manage_status"    />
+        <result property="authorization"    column="authorization"    />
+    </resultMap>
+
+    <sql id="selectSysSupplierVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, contact_phone, contact_person, company, company_address, social_credit_code, business_license, build_date, audit_status, audit_remark,status,manage_scope,manage_status,`authorization` from sys_supplier
+    </sql>
+
+    <select id="selectSysSupplierList" parameterType="SysSupplier" resultMap="SysSupplierResult">
+        <include refid="selectSysSupplierVo"/>
+        <where>  del_flag = 0
+            <if test="contactPhone != null  and contactPhone != ''"> and contact_phone = #{contactPhone}</if>
+            <if test="contactPerson != null  and contactPerson != ''"> and contact_person like concat('%',#{contactPerson},'%')</if>
+            <if test="company != null  and company != ''"> and company like concat('%',#{company},'%')</if>
+            <if test="companyAddress != null  and companyAddress != ''"> and company_address like concat('%',#{companyAddress},'%')</if>
+            <if test="socialCreditCode != null  and socialCreditCode != ''"> and social_credit_code = #{socialCreditCode}</if>
+            <if test="businessLicense != null  and businessLicense != ''"> and business_license = #{businessLicense}</if>
+            <if test="buildDate != null "> and build_date = #{buildDate}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
+            <if test="auditRemark != null  and auditRemark != ''"> and audit_remark = #{auditRemark}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="manageScope != null  and manageScope != ''"> and manage_scope like concat('%',#{manageScope},'%')</if>
+            <if test="manageStatus != null  and manageStatus != ''"> and manage_status = #{manageStatus}</if>
+        </where>
+        order by create_time
+    </select>
+
+    <select id="selectBySupplierIdList" resultMap="SysSupplierResult">
+        <include refid="selectSysSupplierVo"/>
+        <where>  del_flag = '0'
+            and id in
+            <foreach collection="list" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="selectSysSupplierById" parameterType="Long" resultMap="SysSupplierResult">
+        <include refid="selectSysSupplierVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="getSupplierByUserId" parameterType="Long" resultMap="SysSupplierResult">
+        select s.* from sys_supplier s left join
+        sys_user u on u.supplier_id = s.id
+        where s.del_flag = 0 and u.user_id = #{userId}
+    </select>
+
+    <insert id="insertSysSupplier" parameterType="SysSupplier" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_supplier
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="company != null">company,</if>
+            <if test="companyAddress != null">company_address,</if>
+            <if test="socialCreditCode != null">social_credit_code,</if>
+            <if test="businessLicense != null">business_license,</if>
+            <if test="buildDate != null">build_date,</if>
+            <if test="auditStatus != null">audit_status,</if>
+            <if test="auditRemark != null">audit_remark,</if>
+            <if test="manageScope != null">manage_scope,</if>
+            <if test="manageStatus != null">manage_status,</if>
+            <if test="authorization != null">`authorization`,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="company != null">#{company},</if>
+            <if test="companyAddress != null">#{companyAddress},</if>
+            <if test="socialCreditCode != null">#{socialCreditCode},</if>
+            <if test="businessLicense != null">#{businessLicense},</if>
+            <if test="buildDate != null">#{buildDate},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
+            <if test="auditRemark != null">#{auditRemark},</if>
+            <if test="manageScope != null">#{manageScope},</if>
+            <if test="manageStatus != null">#{manageStatus},</if>
+            <if test="authorization != null">#{authorization},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysSupplier" parameterType="SysSupplier">
+        update sys_supplier
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="company != null">company = #{company},</if>
+            <if test="companyAddress != null">company_address = #{companyAddress},</if>
+            <if test="socialCreditCode != null">social_credit_code = #{socialCreditCode},</if>
+            <if test="businessLicense != null">business_license = #{businessLicense},</if>
+            <if test="buildDate != null">build_date = #{buildDate},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="manageScope != null">manage_scope = #{manageScope},</if>
+            <if test="manageStatus != null">manage_status = #{manageStatus},</if>
+            <if test="authorization != null">`authorization` = #{authorization},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysSupplierById" parameterType="Long">
+        delete from sys_supplier where id = #{id}
+    </delete>
+
+    <delete id="deleteSysSupplierByIds" parameterType="String">
+        delete from sys_supplier where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="auditSupplier" parameterType="SysSupplier">
+        update sys_supplier
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <select id="getSupplier" resultMap="SysSupplierResult">
+        <include refid="selectSysSupplierVo"/>
+        <where>  del_flag = 0
+            <if test="company != null  and company != ''"> and company = #{company}</if>
+            <if test="contactPerson != null  and contactPerson != ''"> and contact_person = #{contactPerson}</if>
+        </where>
+    </select>
+
+    <select id="getSupplierByPhone" resultMap="SysSupplierResult">
+        <include refid="selectSysSupplierVo"/>
+        <where>  del_flag = 0
+            <if test="company != null  and company != ''"> and company = #{company}</if>
+            <if test="contactPhone != null  and contactPhone != ''"> and contact_phone = #{contactPhone}</if>
+        </where>
+    </select>
+</mapper>

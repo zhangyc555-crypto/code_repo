@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildRecordMapper">
+    
+    <resultMap type="BizBuildRecord" id="BizBuildRecordResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="type"    column="type"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="content"    column="content"    />
+        <result property="url"    column="url"    />
+    </resultMap>
+
+    <sql id="selectBizBuildRecordVo">
+        select a.id, a.create_time, a.create_by, a.update_time, a.update_by, a.del_flag, a.type, a.project_id, a.user_id, u.nick_name, a.content, a.url from biz_build_record a
+        left join sys_user u on u.user_id = a.user_id
+        left join biz_project_info p on p.id = a.project_id
+    </sql>
+
+    <select id="selectBizBuildRecordList" parameterType="BizBuildRecord" resultMap="BizBuildRecordResult">
+        <include refid="selectBizBuildRecordVo"/>
+        <where>  a.del_flag = 0
+            <if test="type != null  and type != ''"> and a.type = #{type}</if>
+            <if test="projectId != null "> and a.project_id = #{projectId}</if>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="content != null  and content != ''"> and a.content = #{content}</if>
+            <if test="url != null  and url != ''"> and a.url = #{url}</if>
+            <if test="createTime != null"> and date_format(a.create_time,'%y%m%d') = date_format(#{createTime},'%y%m%d')</if>
+        </where>
+        order by a.create_time desc
+    </select>
+    
+    <select id="selectBizBuildRecordById" parameterType="Long" resultMap="BizBuildRecordResult">
+        <include refid="selectBizBuildRecordVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBizBuildRecord" parameterType="BizBuildRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="type != null">type,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="content != null">content,</if>
+            <if test="url != null">url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="type != null">#{type},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="url != null">#{url},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildRecord" parameterType="BizBuildRecord">
+        update biz_build_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="url != null">url = #{url},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildRecordById" parameterType="Long">
+        delete from biz_build_record where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildRecordByIds" parameterType="String">
+        delete from biz_build_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getWorkBuildRecord" resultType="com.soft863.biz.domain.vo.BizBuildRecordVO">
+        select min(a.start_date) startDate,max(a.end_date) endDate from biz_project_schedule a
+        left join biz_project_info b on b.project_code = a.project_code and b.del_flag = 0
+        <where>  a.del_flag = 0
+            <if test="item != null  and item != ''"> and a.item = #{item}</if>
+            <if test="projectId != null "> and b.id = #{projectId}</if>
+        </where>
+    </select>
+
+    <select id="getWorkBuildDate" resultType="com.soft863.biz.domain.vo.BizBuildRecordDateVO">
+        select date_format(create_time,'%y%m%d') buildDate from biz_build_record
+        <where>  del_flag = 0
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+        </where>
+        group by date_format(create_time,'%y%m%d')
+    </select>
+
+    <select id="getWorkBuildRecordList" resultMap="BizBuildRecordResult">
+        <include refid="selectBizBuildRecordVo"/>
+        <where>  a.del_flag = 0
+            <if test="type != null  and type != ''"> and a.type = #{type}</if>
+            <if test="projectId != null "> and a.project_id = #{projectId}</if>
+            <if test="createTime != null"> and date_format(a.create_time,'%y%m%d') = date_format(#{createTime},'%y%m%d')</if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+    <select id="getWorker" resultType="String">
+        select u.nick_name from sys_user u
+        left join biz_set_build_worker w on u.user_id = w.user_id and w.del_flag = 0
+        left join biz_project_schedule s on s.id = w.schedule_id and s.del_flag = 0
+        left join biz_project_info b on b.project_code = s.project_code
+        where u.del_flag = 0
+        <if test="projectId != null">and b.id = #{projectId}</if>
+        <if test="item != null and item != ''">and s.item = #{item}</if>
+        group by u.user_id ,u.nick_name
+    </select>
+</mapper>

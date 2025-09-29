@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxHomeQaFileMapper">
+    
+    <resultMap type="WxHomeQaFile" id="WxHomeQaFileResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="url"    column="url"    />
+        <result property="qaId"    column="qa_id"    />
+    </resultMap>
+
+    <sql id="selectWxHomeQaFileVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, url, qa_id from wx_home_qa_file
+    </sql>
+
+    <select id="selectWxHomeQaFileList" parameterType="WxHomeQaFile" resultMap="WxHomeQaFileResult">
+        <include refid="selectWxHomeQaFileVo"/>
+        <where>  del_flag = 0
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+            <if test="qaId != null "> and qa_id = #{qaId}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxHomeQaFileById" parameterType="Long" resultMap="WxHomeQaFileResult">
+        <include refid="selectWxHomeQaFileVo"/>
+        where id = #{id}
+    </select>
+
+    <!--根据问题id查询常见问题附件-->
+    <select id="selectWxHomeQaFileByQaId" parameterType="Long" resultMap="WxHomeQaFileResult">
+        <include refid="selectWxHomeQaFileVo"/>
+        where qa_id = #{qaId} and del_flag = 0
+    </select>
+
+    <insert id="insertWxHomeQaFile" parameterType="WxHomeQaFile" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_home_qa_file
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="url != null">url,</if>
+            <if test="qaId != null">qa_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="url != null">#{url},</if>
+            <if test="qaId != null">#{qaId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxHomeQaFile" parameterType="WxHomeQaFile">
+        update wx_home_qa_file
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="qaId != null">qa_id = #{qaId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxHomeQaFileById" parameterType="Long">
+        delete from wx_home_qa_file where id = #{id}
+    </delete>
+
+    <delete id="deleteWxHomeQaFileByQaId" parameterType="Long">
+        delete from wx_home_qa_file where qa_id = #{qaId}
+    </delete>
+
+    <delete id="deleteWxHomeQaFileByIds" parameterType="String">
+        delete from wx_home_qa_file where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

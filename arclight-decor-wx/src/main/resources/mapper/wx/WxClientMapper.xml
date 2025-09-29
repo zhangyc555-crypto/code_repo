@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxClientMapper">
+
+    <resultMap type="WxClient" id="WxClientResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="phone"    column="phone"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="sex"    column="sex"    />
+        <result property="age"    column="age"    />
+        <result property="userName"    column="user_name"    />
+        <result property="address"    column="address"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="status"    column="status"    />
+        <result property="openId"    column="open_id"    />
+    </resultMap>
+
+    <sql id="selectWxClientVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, phone, nick_name, sex, age, user_name, address,avatar,status,open_id from wx_client
+    </sql>
+
+    <select id="selectWxClientList" parameterType="WxClient" resultMap="WxClientResult">
+        <include refid="selectWxClientVo"/>
+        <where>  del_flag = 0
+            <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="sex != null  and sex != ''"> and sex = #{sex}</if>
+            <if test="age != null "> and age = #{age}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="openId != null  and openId != ''"> and open_id = #{openId}</if>
+        </where>
+    </select>
+
+    <select id="selectWxClientById" parameterType="Long" resultMap="WxClientResult">
+        <include refid="selectWxClientVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="selectWxClientByOpenId" resultMap="WxClientResult">
+        <include refid="selectWxClientVo"/>
+        where open_id = #{openId} and del_flag = 0
+    </select>
+
+    <insert id="insertWxClient" parameterType="WxClient" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_client
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="phone != null">phone,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="sex != null">sex,</if>
+            <if test="age != null">age,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="address != null">address,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="status != null">status,</if>
+            <if test="openId != null">open_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="age != null">#{age},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="address != null">#{address},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="status != null">#{status},</if>
+            <if test="openId != null">#{openId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxClient" parameterType="WxClient">
+        update wx_client
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="openId != null">open_id = #{openId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxClientById" parameterType="Long">
+        delete from wx_client where id = #{id}
+    </delete>
+
+    <delete id="deleteWxClientByIds" parameterType="String">
+        delete from wx_client where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectWxClientByPhone" resultMap="WxClientResult">
+        <include refid="selectWxClientVo"/>
+        where phone = #{phone} and del_flag = 0
+    </select>
+
+    <!--我的收藏-->
+    <select id="getCollectNum" resultType="Integer">
+        select count(*) from wx_client_collect_record a
+        left join wx_client b on b.id = a.client_id
+        where a.del_flag = 0 and b.open_id = #{openId}
+    </select>
+
+    <!--服务人员被收藏数量-->
+    <select id="getServiceCollectNum" resultType="Integer">
+        select count(*) from wx_client_collect_record a
+        left join sys_user su on su.user_id = a.user_id and a.`type` in('0','2')
+        where a.del_flag = 0 and su.open_id = #{openId}
+    </select>
+
+    <!--我的订单数量-->
+    <select id="getMyOrderNum" resultType="Integer">
+        select count(*) from biz_order o
+        left join wx_client c on o.client_id = c.id and c.del_flag = 0
+        where o.del_flag = 0 and (o.status not in ('7','8') or o.return_status in ('1','2'))
+        and o.product_type = '1' and c.open_id = #{openId}
+    </select>
+
+    <!--我的购物车数量-->
+    <select id="getMyShoppingCarNum" resultType="Integer">
+        select count(*) from biz_shopping_cart s
+        left join wx_client c on s.client_id = c.id and c.del_flag = 0
+        where s.del_flag = 0 and c.open_id = #{openId}
+    </select>
+
+    <!--项目跟进-->
+    <select id="getProjectNum" resultType="Integer">
+        select count(*) from biz_project_info a
+        left join wx_client b on b.id = a.client_id
+        where a.del_flag = 0 and a.status in ('0','1','2') and b.open_id = #{openId}
+    </select>
+
+    <!--量房预约-->
+    <select id="getReservedRoomNum" resultType="Integer">
+        select count(*) from biz_measure_house_appoint a
+        left join wx_client b on b.id = a.client_id
+        where a.del_flag = 0 and a.status in ('0','1') and b.open_id = #{openId}
+    </select>
+
+    <!--消息提醒-->
+    <select id="getMessageNum" resultType="Integer">
+        select count(*) from sys_message a
+        left join wx_client b on b.id = a.receiver_id
+        where b.open_id = #{openId} and a.status = '0'
+    </select>
+
+    <!--消息提醒（服务人员端）-->
+    <select id="getServiceMessageNum" resultType="Integer">
+        select count(*) from sys_message a
+        left join sys_user b on b.user_id = a.receiver_id
+        where b.open_id = #{openId} and a.status = '0'
+    </select>
+
+    <!--工作案例-->
+    <select id="getMyCaseNum" resultType="Integer">
+        select count(*) from biz_architect_case a
+        left join sys_user b on b.user_id = a.architect_user_id
+        where a.del_flag = 0 and b.open_id = #{openId}
+    </select>
+
+    <!--服务人员详情-->
+    <select id="getServiceInfo" resultType="com.soft863.wx.domain.vo.WxServiceInfoVO">
+        select su.user_id as id,su.nick_name as name,su.avatar, su.working_year as workingYear,su.fitment_style as beGood,
+        su.remark as description,(select count(*) from wx_client_collect_record c
+        left join sys_user u on u.user_id = c.user_id
+        <if test="type != null and type != ''">and c.`type` = #{type}</if>
+        where c.del_flag = 0 and c.user_id = #{userId}) as collectNum,if(w.user_id is null,0,1) as isCollect
+        <if test="type != null and type != ''">
+            ,ifnull(s.caseNum,0) as caseNum
+        </if> from sys_user su
+        left join wx_client_collect_record w on w.user_id = su.user_id and w.del_flag = 0
+        <if test="type != null and type != ''">and w.`type` = #{type}</if>
+        <if test="clientId != null">and w.client_id = #{clientId}</if>
+        <if test=" type != null and type != ''">
+            <if test="type == 0">
+                left join (select bmc.majordomo_user_id,count(*) as caseNum from biz_majordomo_case bmc
+                left join sys_user su on su.user_id = bmc.majordomo_user_id and bmc.del_flag = 0
+                group by bmc.majordomo_user_id) s on s.majordomo_user_id = su.user_id
+            </if>
+            <if test="type == 2">
+                left join (select bac.architect_user_id,count(*) as caseNum from biz_architect_case bac
+                left join sys_user su on su.user_id = bac.architect_user_id and bac.del_flag = 0
+                where bac.show_flag = '1'
+                group by bac.architect_user_id) s on s.architect_user_id = su.user_id
+            </if>
+        </if>
+        where su.del_flag = 0 and su.user_id = #{userId}
+        group by su.user_id,su.nick_name,su.avatar, su.working_year,su.fitment_style,su.remark
+        ,w.user_id
+        <if test=" type != null and type != ''">
+            ,s.caseNum
+        </if>
+    </select>
+
+    <!--团队详情-->
+    <select id="getTeamInfo" resultType="com.soft863.wx.domain.vo.WxServiceInfoVO">
+        select t.id,t.team_name as name,t.logo as avatar,t.team_introduction as description,u.nick_name as leaderName,u.avatar as leaderAvatar,
+        (select count(*) from wx_client_collect_record c
+        left join sys_user u on u.user_id = c.user_id
+        <if test="type != null and type != ''">and c.`type` = #{type}</if>
+        where c.del_flag = 0 and c.user_id = #{userId}) as collectNum,if(w.user_id is null,0,1) as isCollect,
+        (select count(*) from biz_project_info b where b.team_id = #{userId} and b.status = '3') as serviceNum from biz_fitment_team t
+        left join wx_client_collect_record w on w.user_id = t.id and w.del_flag = 0
+        <if test="type != null and type != ''">and w.`type` = #{type}</if>
+        <if test="clientId != null">and w.client_id = #{clientId}</if>
+        left join sys_user su on t.id = su.team_id
+        left join sys_user u on t.leader_id = u.user_id
+        where t.del_flag = 0 and t.id = #{userId}
+        group by t.id
+    </select>
+
+    <select id="getUserAvatarList" resultType="String">
+        select w.avatar from wx_client_collect_record c
+        left join wx_client w on c.client_id = w.id and w.del_flag = 0
+        where c.del_flag = 0 and c.is_collect = 1
+        <if test="userId != null">and c.user_id = #{userId}</if>
+        <if test="type != null and type != ''">and c.`type` = #{type}</if>
+        limit 5
+    </select>
+
+    <select id="getServiceCaseList" resultType="com.soft863.wx.domain.vo.WxServiceCaseInfoVO">
+        <if test="type == 0">
+            select p.id as projectId,b.case_name as name,p.house_type as houstType,p.fitment_style as fitmentStyle,p.house_area as houseArea,p.url,p.expense from biz_majordomo_case b
+            left join biz_project_info p on p.project_code = b.project_code
+            where b.del_flag = 0 and b.majordomo_user_id = #{userId}
+        </if>
+        <if test="type == 1">
+            select p.id as projectId,b.case_name as name,p.house_type as houseType,p.fitment_style as fitmentStyle,p.house_area as houseArea,p.url,p.expense from biz_team_case b
+            left join biz_project_info p on p.project_code = b.project_code
+            where b.del_flag = 0 and b.team_id = #{userId}
+        </if>
+        <if test="type == 2">
+            select b.id as projectId,b.case_name as name,b.layout houseType,b.decoration_style as fitmentStyle,b.area as houseArea,b.after_decor_images as url,
+            SUM( COALESCE(b.main_material_cost, 0) + COALESCE(b.auxiliary_material_cost, 0) + COALESCE(b.labor_material_cost, 0))as expense from biz_architect_case b
+            where b.del_flag = 0 and b.show_flag = '1' and b.architect_user_id = #{userId}
+            group by b.id
+        </if>
+    </select>
+</mapper>

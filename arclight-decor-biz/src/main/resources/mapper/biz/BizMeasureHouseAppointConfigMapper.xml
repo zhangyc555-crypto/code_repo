@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizMeasureHouseAppointConfigMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizMeasureHouseAppointConfig" id="BizMeasureHouseAppointConfigResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="timePeriodType"    column="time_period_type"    />
+        <result property="status"    column="status"    />
+        <result property="canAppoint"    column="can_appoint"    />
+    </resultMap>
+
+    <sql id="selectBizMeasureHouseAppointConfigVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, start_time, end_time, time_period_type, status from biz_measure_house_appoint_config
+    </sql>
+
+    <select id="selectBizMeasureHouseAppointConfigList"  resultMap="BizMeasureHouseAppointConfigResult">
+        <include refid="selectBizMeasureHouseAppointConfigVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="timePeriodType != null  and timePeriodType != ''"> and time_period_type = #{timePeriodType}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="configList"  resultMap="BizMeasureHouseAppointConfigResult">
+        select
+            t1.*,
+            (case when t2.id is null then '1' else '0' end) as can_appoint
+        from biz_measure_house_appoint_config t1
+        left join biz_measure_house_appoint t2
+            on t1.id=t2.appoint_config_id and t2.architect_user_id=#{architectUserId} and t2.appoint_date=#{appointDate} and t2.status in('0','1','2')
+        where
+            t1.del_flag = '0' and t1.status = '1'
+            order by t1.start_time asc
+    </select>
+
+    <select id="getBizMeasureHouseAppointConfigList"  resultMap="BizMeasureHouseAppointConfigResult">
+        <include refid="selectBizMeasureHouseAppointConfigVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="id != null "> and id &lt;>#{id}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="timePeriodType != null  and timePeriodType != ''"> and time_period_type = #{timePeriodType}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectBizMeasureHouseAppointConfigById" parameterType="Long" resultMap="BizMeasureHouseAppointConfigResult">
+        <include refid="selectBizMeasureHouseAppointConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizMeasureHouseAppointConfig"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_measure_house_appoint_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="timePeriodType != null">time_period_type,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="timePeriodType != null">#{timePeriodType},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizMeasureHouseAppointConfig" >
+        update biz_measure_house_appoint_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="timePeriodType != null">time_period_type = #{timePeriodType},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizMeasureHouseAppointConfigById" parameterType="Long">
+        delete from biz_measure_house_appoint_config where id = #{id}
+    </delete>
+
+    <delete id="deleteBizMeasureHouseAppointConfigByIds" parameterType="String">
+        delete from biz_measure_house_appoint_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildProblemFeedbackAuditMapper">
+    
+    <resultMap type="BizBuildProblemFeedbackAudit" id="BizBuildProblemFeedbackAuditResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="type"    column="type"    />
+        <result property="questionId"    column="question_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectBizBuildProblemFeedbackAuditVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, type, question_id, user_id, remark, audit_status,status from biz_build_problem_feedback_audit
+    </sql>
+
+    <select id="selectBizBuildProblemFeedbackAuditList" parameterType="BizBuildProblemFeedbackAudit" resultMap="BizBuildProblemFeedbackAuditResult">
+        <include refid="selectBizBuildProblemFeedbackAuditVo"/>
+        <where> del_flag = 0
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="questionId != null "> and question_id = #{questionId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectBizBuildProblemFeedbackAuditById" parameterType="Long" resultMap="BizBuildProblemFeedbackAuditResult">
+        <include refid="selectBizBuildProblemFeedbackAuditVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizBuildProblemFeedbackAudit" parameterType="BizBuildProblemFeedbackAudit" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_problem_feedback_audit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="type != null">type,</if>
+            <if test="questionId != null">question_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="auditStatus != null">audit_status,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="type != null">#{type},</if>
+            <if test="questionId != null">#{questionId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildProblemFeedbackAudit" parameterType="BizBuildProblemFeedbackAudit">
+        update biz_build_problem_feedback_audit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="questionId != null">question_id = #{questionId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildProblemFeedbackAuditById" parameterType="Long">
+        delete from biz_build_problem_feedback_audit where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildProblemFeedbackAuditByIds" parameterType="String">
+        delete from biz_build_problem_feedback_audit where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

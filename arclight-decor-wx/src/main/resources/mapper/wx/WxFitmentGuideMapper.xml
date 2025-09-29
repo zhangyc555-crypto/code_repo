@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxFitmentGuideMapper">
+    
+    <resultMap type="WxFitmentGuide" id="WxFitmentGuideResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="title"    column="title"    />
+        <result property="context"    column="context"    />
+        <result property="readQuantity"    column="read_quantity"    />
+        <result property="shareQuantity"    column="share_quantity"    />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="file"    column="file"    />
+        <result property="userId"    column="userId"    />
+        <result property="avatar"    column="avatar"    />
+    </resultMap>
+
+    <sql id="selectWxFitmentGuideVo">
+        select a.id, a.create_time, a.create_by, a.update_time, a.update_by, a.del_flag, a.title,a.context,
+        a.read_quantity,a.share_quantity, a.`type`,a.status,a.file,u.avatar from wx_fitment_guide a
+        left join sys_user u on u.user_id = a.user_id
+    </sql>
+
+    <select id="selectWxFitmentGuideList" parameterType="WxFitmentGuide" resultMap="WxFitmentGuideResult">
+        <include refid="selectWxFitmentGuideVo"/>
+        <where> a.del_flag = 0
+            <if test="context != null  and context != ''"> and a.context like concat('%',#{context},'%')</if>
+            <if test="title != null "> and a.title like concat('%',#{title},'%')</if>
+            <if test="type != null  and type != ''"> and a.`type` = #{type}</if>
+            <if test="status != null "> and a.status = #{status}</if>
+        </where>
+        order by a.create_time desc
+    </select>
+    
+    <select id="selectWxFitmentGuideById" parameterType="Long" resultMap="WxFitmentGuideResult">
+        <include refid="selectWxFitmentGuideVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertWxFitmentGuide" parameterType="WxFitmentGuide" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_fitment_guide
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="title != null">title,</if>
+            <if test="context != null">context,</if>
+            <if test="readQuantity != null">read_quantity,</if>
+            <if test="shareQuantity != null">share_quantity,</if>
+            <if test="type != null">`type`,</if>
+            <if test="status != null">status,</if>
+            <if test="file != null">file,</if>
+            <if test="userId != null">user_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="title != null">#{title},</if>
+            <if test="context != null">#{context},</if>
+            <if test="readQuantity != null">#{readQuantity},</if>
+            <if test="shareQuantity != null">#{shareQuantity},</if>
+            <if test="type != null">#{type},</if>
+            <if test="status != null">#{status},</if>
+            <if test="file != null">#{file},</if>
+            <if test="userId != null">#{userId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxFitmentGuide" parameterType="WxFitmentGuide">
+        update wx_fitment_guide
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="context != null">context = #{context},</if>
+            <if test="readQuantity != null">read_quantity = #{readQuantity},</if>
+            <if test="shareQuantity != null">share_quantity = #{shareQuantity},</if>
+            <if test="type != null">`type` = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="file != null">file = #{file},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateGuideByCount" parameterType="WxFitmentGuide">
+        update wx_fitment_guide
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="readQuantity != null">read_quantity = #{readQuantity},</if>
+            <if test="shareQuantity != null">share_quantity = #{shareQuantity},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxFitmentGuideById" parameterType="Long">
+        delete from wx_fitment_guide where id = #{id}
+    </delete>
+
+    <delete id="deleteWxFitmentGuideByIds" parameterType="String">
+        delete from wx_fitment_guide where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

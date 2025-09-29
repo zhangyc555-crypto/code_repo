@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBehaviorCaseVsStaisticsMapper">
+    
+    <resultMap type="BizBehaviorCaseVsStaistics" id="BizBehaviorCaseVsStaisticsResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="useNum"    column="use_num"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectBizBehaviorCaseVsStaisticsVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, use_num, type from biz_behavior_case_vs_staistics
+    </sql>
+
+    <select id="selectBizBehaviorCaseVsStaisticsList" parameterType="BizBehaviorCaseVsStaistics" resultMap="BizBehaviorCaseVsStaisticsResult">
+        <include refid="selectBizBehaviorCaseVsStaisticsVo"/>
+        <where>  
+            <if test="useNum != null "> and use_num = #{useNum}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+    
+    <insert id="insertBizBehaviorCaseVsStaistics" parameterType="BizBehaviorCaseVsStaistics" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_behavior_case_vs_staistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="useNum != null">use_num,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="useNum != null">#{useNum},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <select id="getCaseStatistics" resultType="com.soft863.biz.domain.vo.BizHotActiveVO">
+        select count(*) as useNum,`type` as functionalType from biz_behavior_case_vs_staistics
+        where date_format(create_time,'%Y%m%d') >= date_format(#{startDate},'%Y%m%d') and
+        date_format(create_time,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{endDate},'%Y%m%d')
+        group by `type`,date_format(create_time,'%Y%m%d')
+    </select>
+</mapper>

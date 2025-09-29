@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxClientOfferItemDetailMapper">
+    
+    <resultMap type="WxClientOfferItemDetail" id="WxClientOfferItemDetailResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="price"    column="price"    />
+        <result property="unit"    column="unit"    />
+        <result property="specification"    column="specification"    />
+        <result property="materialPrediction"    column="material_prediction"    />
+        <result property="materialPrice"    column="material_price"    />
+        <result property="manualPrediction"    column="manual_prediction"    />
+        <result property="manualPrice"    column="manual_price"    />
+        <result property="isSelect"    column="is_select"    />
+        <result property="offerId"    column="offer_id"    />
+    </resultMap>
+
+    <sql id="selectWxClientOfferItemDetailVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, item, materials, price, unit, specification, material_prediction, material_price, manual_prediction, manual_price, is_select,offer_id from wx_client_offer_item_detail
+    </sql>
+
+    <sql id="selectWxClientOfferItemExcel">
+        select id, del_flag, create_by, create_time, update_by, update_time, item, materials, price, unit, specification, sum(material_prediction) material_prediction, sum(material_price) material_price, sum(manual_prediction) manual_prediction, sum(manual_price) manual_price, is_select,offer_id from wx_client_offer_item_detail
+    </sql>
+
+    <select id="selectWxClientOfferItemDetailList" parameterType="WxClientOfferItemDetail" resultMap="WxClientOfferItemDetailResult">
+        <include refid="selectWxClientOfferItemDetailVo"/>
+        <where>  del_flag = 0
+            <if test="item != null  and item != ''"> and item = #{item}</if>
+            <if test="materials != null  and materials != ''"> and materials = #{materials}</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="specification != null  and specification != ''"> and specification = #{specification}</if>
+            <if test="materialPrediction != null "> and material_prediction = #{materialPrediction}</if>
+            <if test="materialPrice != null "> and material_price = #{materialPrice}</if>
+            <if test="manualPrediction != null "> and manual_prediction = #{manualPrediction}</if>
+            <if test="manualPrice != null "> and manual_price = #{manualPrice}</if>
+            <if test="isSelect != null  and isSelect != ''"> and is_select = #{isSelect}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxClientOfferItemDetailById" parameterType="Long" resultMap="WxClientOfferItemDetailResult">
+        <include refid="selectWxClientOfferItemDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxClientOfferItemDetail" parameterType="WxClientOfferItemDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_client_offer_item_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="price != null">price,</if>
+            <if test="unit != null">unit,</if>
+            <if test="specification != null">specification,</if>
+            <if test="materialPrediction != null">material_prediction,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="manualPrediction != null">manual_prediction,</if>
+            <if test="manualPrice != null">manual_price,</if>
+            <if test="isSelect != null">is_select,</if>
+            <if test="offerId != null">offer_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="materialPrediction != null">#{materialPrediction},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="manualPrediction != null">#{manualPrediction},</if>
+            <if test="manualPrice != null">#{manualPrice},</if>
+            <if test="isSelect != null">#{isSelect},</if>
+            <if test="offerId != null">#{offerId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxClientOfferItemDetail" parameterType="WxClientOfferItemDetail">
+        update wx_client_offer_item_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="materialPrediction != null">material_prediction = #{materialPrediction},</if>
+            <if test="materialPrice != null">material_price = #{materialPrice},</if>
+            <if test="manualPrediction != null">manual_prediction = #{manualPrediction},</if>
+            <if test="manualPrice != null">manual_price = #{manualPrice},</if>
+            <if test="isSelect != null">is_select = #{isSelect},</if>
+            <if test="offerId != null">offer_id = #{offerId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxClientOfferItemDetailById" parameterType="Long">
+        delete from wx_client_offer_item_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteWxClientOfferItemDetailByIds" parameterType="String">
+        delete from wx_client_offer_item_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="addBatchItemDetail">
+        insert into wx_client_offer_item_detail(create_time, create_by,update_time, update_by,  item, materials,
+        price,unit, specification, material_prediction,material_price,manual_prediction,manual_price,offer_id,is_main)
+        values
+        <foreach collection="itemDetailList" item="item" separator=",">
+            (
+            #{item.createTime}, #{item.createBy}, #{item.updateTime}, #{item.updateBy}, #{item.item}, #{item.materials},
+            #{item.price}, #{item.unit}, #{item.specification}, #{item.materialPrediction}, #{item.materialPrice},
+            #{item.manualPrediction}, #{item.manualPrice},#{item.offerId},#{item.isMain}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getUserOfferDetail" resultMap="WxClientOfferItemDetailResult">
+        select item, materials, price, unit, specification, sum(material_prediction) material_prediction, sum(material_price) material_price, sum(manual_prediction) manual_prediction, sum(manual_price) manual_price, is_select,offer_id from wx_client_offer_item_detail
+        <where> del_flag = 0
+            <if test="item != null  and item != ''"> and item = #{item}</if>
+            <if test="offerId != null"> and offer_id = #{offerId}</if>
+            <if test="detailIds != null and detailIds != ''">
+                and (item != 6 or is_select in (${detailIds}))
+            </if>
+        </where>
+        group by item, materials,price,unit,specification,is_select,offer_id
+    </select>
+</mapper>

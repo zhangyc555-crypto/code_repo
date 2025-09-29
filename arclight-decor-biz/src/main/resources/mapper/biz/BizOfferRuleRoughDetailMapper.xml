@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizOfferRuleRoughDetailMapper">
+    
+    <resultMap type="BizOfferRuleRoughDetail" id="BizOfferRuleRoughDetailResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="setId"    column="set_id"    />
+        <result property="houseType"    column="house_type"    />
+        <result property="setName"    column="set_name"    />
+    </resultMap>
+
+    <sql id="selectBizOfferRuleRoughDetailVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, set_id, house_type from biz_offer_rule_rough_detail
+    </sql>
+
+    <select id="selectBizOfferRuleRoughDetailList" parameterType="BizOfferRuleRoughDetail" resultMap="BizOfferRuleRoughDetailResult">
+        <include refid="selectBizOfferRuleRoughDetailVo"/>
+        <where> del_flag = 0
+            <if test="setId != null "> and set_id = #{setId}</if>
+            <if test="houseType != null  and houseType != ''"> and house_type = #{houseType}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizOfferRuleRoughDetailById" parameterType="Long" resultMap="BizOfferRuleRoughDetailResult">
+        <include refid="selectBizOfferRuleRoughDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizOfferRuleRoughDetail" parameterType="BizOfferRuleRoughDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_offer_rule_rough_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="setId != null">set_id,</if>
+            <if test="houseType != null">house_type,</if>
+            <if test="roughId != null">rough_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="setId != null">#{setId},</if>
+            <if test="houseType != null">#{houseType},</if>
+            <if test="roughId != null">#{roughId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizOfferRuleRoughDetail" parameterType="BizOfferRuleRoughDetail">
+        update biz_offer_rule_rough_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="setId != null">set_id = #{setId},</if>
+            <if test="houseType != null">house_type = #{houseType},</if>
+            <if test="roughId != null">rough_id = #{roughId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizOfferRuleRoughDetailById" parameterType="Long">
+        delete from biz_offer_rule_rough_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOfferRuleRoughDetailByIds" parameterType="String">
+        delete from biz_offer_rule_rough_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteRoughDetail">
+        delete from biz_offer_rule_rough_detail where rough_id = #{roughId} and house_type = #{houseType}
+    </delete>
+
+    <select id="getRoughDetail" resultMap="BizOfferRuleRoughDetailResult">
+        select a.id, a.set_id, a.house_type,b.set_name from biz_offer_rule_rough_detail a
+        left join biz_offer_house_set b on b.id = a.set_id
+        <where> a.del_flag = 0
+            <if test="roughId != null "> and a.rough_id = #{roughId}</if>
+            <if test="houseType != null  and houseType != ''"> and a.house_type = #{houseType}</if>
+        </where>
+    </select>
+</mapper>

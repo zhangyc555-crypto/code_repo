@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxHomeQaMapper">
+    
+    <resultMap type="WxHomeQa" id="WxHomeQaResult">
+        <result property="id"    column="id"    />
+        <result property="answer"    column="answer"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="question"    column="question"    />
+        <result property="status"    column="status"    />
+        <result property="readQuantity"    column="read_quantity"    />
+    </resultMap>
+
+    <sql id="selectWxHomeQaVo">
+        select id, answer, create_time, create_by, update_time, update_by, del_flag, question,status,read_quantity from wx_home_qa
+    </sql>
+
+    <select id="selectWxHomeQaList" parameterType="WxHomeQa" resultMap="WxHomeQaResult">
+        <include refid="selectWxHomeQaVo"/>
+        <where>  del_flag = 0
+            <if test="answer != null  and answer != ''"> and answer like concat ('%',#{answer},'%')</if>
+            <if test="question != null  and question != ''"> and question like concat ('%',#{question},'%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxHomeQaById" parameterType="Long" resultMap="WxHomeQaResult">
+        <include refid="selectWxHomeQaVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxHomeQa" parameterType="WxHomeQa" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_home_qa
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="answer != null">answer,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="question != null">question,</if>
+            <if test="status != null">status,</if>
+            <if test="readQuantity != null">read_quantity,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="answer != null">#{answer},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="question != null">#{question},</if>
+            <if test="status != null">#{status},</if>
+            <if test="readQuantity != null">#{readQuantity},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxHomeQa" parameterType="WxHomeQa">
+        update wx_home_qa
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="answer != null">answer = #{answer},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="question != null">question = #{question},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="readQuantity != null">read_quantity = #{readQuantity},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxHomeQaById" parameterType="Long">
+        delete from wx_home_qa where id = #{id}
+    </delete>
+
+    <delete id="deleteWxHomeQaByIds" parameterType="String">
+        delete from wx_home_qa where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

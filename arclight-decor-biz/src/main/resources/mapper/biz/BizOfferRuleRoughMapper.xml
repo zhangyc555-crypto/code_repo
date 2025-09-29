@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizOfferRuleRoughMapper">
+    
+    <resultMap type="BizOfferRuleRough" id="BizOfferRuleRoughResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="beginRate"    column="begin_rate"    />
+        <result property="endRate"    column="end_rate"    />
+        <result property="guestSetId"    column="guest_set_id"    />
+        <result property="bedroomNum"    column="bedroom_num"    />
+        <result property="kitchenSetId"    column="kitchen_set_id"    />
+        <result property="restNum"    column="rest_num"    />
+        <result property="balconyNum"    column="balcony_num"    />
+        <result property="fitmentType"    column="fitment_type"    />
+        <result property="prepareId"    column="prepare_id"    />
+        <result property="reserveId"    column="reserve_id"    />
+        <result property="guestName"    column="guestName"    />
+        <result property="kitchenName"    column="kitchenName"    />
+        <result property="prepareName"    column="prepareName"    />
+        <result property="reserveName"    column="reserveName"    />
+    </resultMap>
+
+    <sql id="selectBizOfferRuleRoughVo">
+        select a.id, a.create_time, a.create_by, a.update_time, a.update_by, a.del_flag, a.begin_rate, a.end_rate, a.guest_set_id, a.bedroom_num,
+        kitchen_set_id, a.rest_num, a.balcony_num, a.fitment_type,a.prepare_id,a.reserve_id,
+        g.set_name guestName,k.set_name kitchenName,p.set_name prepareName,r.set_name reserveName from biz_offer_rule_rough a
+        left join biz_offer_house_set g on g.id = a.guest_set_id
+        left join biz_offer_house_set k on k.id = a.kitchen_set_id
+        left join biz_offer_house_set p on p.id = a.prepare_id
+        left join biz_offer_house_set r on r.id = a.reserve_id
+    </sql>
+
+    <select id="selectBizOfferRuleRoughList" parameterType="BizOfferRuleRough" resultMap="BizOfferRuleRoughResult">
+        <include refid="selectBizOfferRuleRoughVo"/>
+        <where> a.del_flag = 0
+            <if test="beginRate != null "> and a.begin_rate = #{beginRate}</if>
+            <if test="endRate != null "> and a.end_rate = #{endRate}</if>
+            <if test="guestSetId != null "> and a.guest_set_id = #{guestSetId}</if>
+            <if test="kitchenSetId != null "> and a.kitchen_set_id = #{kitchenSetId}</if>
+            <if test="fitmentType != null  and fitmentType != ''"> and a.fitment_type = #{fitmentType}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizOfferRuleRoughById" parameterType="Long" resultMap="BizOfferRuleRoughResult">
+        <include refid="selectBizOfferRuleRoughVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBizOfferRuleRough" parameterType="BizOfferRuleRough" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_offer_rule_rough
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="beginRate != null">begin_rate,</if>
+            <if test="endRate != null">end_rate,</if>
+            <if test="guestSetId != null">guest_set_id,</if>
+            <if test="bedroomNum != null">bedroom_num,</if>
+            <if test="kitchenSetId != null">kitchen_set_id,</if>
+            <if test="restNum != null">rest_num,</if>
+            <if test="balconyNum != null">balcony_num,</if>
+            <if test="fitmentType != null">fitment_type,</if>
+            <if test="prepareId != null">prepare_id,</if>
+            <if test="reserveId != null">reserve_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="beginRate != null">#{beginRate},</if>
+            <if test="endRate != null">#{endRate},</if>
+            <if test="guestSetId != null">#{guestSetId},</if>
+            <if test="bedroomNum != null">#{bedroomNum},</if>
+            <if test="kitchenSetId != null">#{kitchenSetId},</if>
+            <if test="restNum != null">#{restNum},</if>
+            <if test="balconyNum != null">#{balconyNum},</if>
+            <if test="fitmentType != null">#{fitmentType},</if>
+            <if test="prepareId != null">#{prepareId},</if>
+            <if test="reserveId != null">#{reserveId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizOfferRuleRough" parameterType="BizOfferRuleRough">
+        update biz_offer_rule_rough
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="beginRate != null">begin_rate = #{beginRate},</if>
+            <if test="endRate != null">end_rate = #{endRate},</if>
+            <if test="guestSetId != null">guest_set_id = #{guestSetId},</if>
+            <if test="bedroomNum != null">bedroom_num = #{bedroomNum},</if>
+            <if test="kitchenSetId != null">kitchen_set_id = #{kitchenSetId},</if>
+            <if test="restNum != null">rest_num = #{restNum},</if>
+            <if test="balconyNum != null">balcony_num = #{balconyNum},</if>
+            <if test="fitmentType != null">fitment_type = #{fitmentType},</if>
+            <if test="prepareId != null">prepare_id = #{prepareId},</if>
+            <if test="reserveId != null">reserve_id = #{reserveId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizOfferRuleRoughById" parameterType="Long">
+        delete from biz_offer_rule_rough where id = #{id}
+    </delete>
+
+    <delete id="deleteBizOfferRuleRoughByIds" parameterType="String">
+        delete from biz_offer_rule_rough where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

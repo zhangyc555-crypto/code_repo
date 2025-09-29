@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildCheckRecordDetailMapper">
+    
+    <resultMap type="BizBuildCheckRecordDetail" id="BizBuildCheckRecordDetailResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="checkId"    column="check_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="type"    column="type"    />
+        <result property="nickName"    column="nickName"    />
+    </resultMap>
+
+    <sql id="selectBizBuildCheckRecordDetailVo">
+        select a.id, a.create_time, a.create_by, a.update_time, a.update_by, a.del_flag, a.check_id, a.user_id,
+        ifnull(u.nick_name,c.nick_name) as nickName,a.remark, a.audit_status,a.`type` from biz_build_check_record_detail a
+        left join sys_user u on u.user_id = a.user_id and a.`type` = 1 and u.del_flag = 0
+        left join wx_client c on c.id = a.user_id and a.`type` = 0 and c.del_flag = 0
+    </sql>
+
+    <select id="selectBizBuildCheckRecordDetailList" parameterType="BizBuildCheckRecordDetail" resultMap="BizBuildCheckRecordDetailResult">
+        <include refid="selectBizBuildCheckRecordDetailVo"/>
+        <where> a.del_flag = 0
+            <if test="checkId != null "> and a.check_id = #{checkId}</if>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and a.audit_status = #{auditStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizBuildCheckRecordDetailById" parameterType="Long" resultMap="BizBuildCheckRecordDetailResult">
+        <include refid="selectBizBuildCheckRecordDetailVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBizBuildCheckRecordDetail" parameterType="BizBuildCheckRecordDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_check_record_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="checkId != null">check_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="auditStatus != null">audit_status,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="checkId != null">#{checkId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildCheckRecordDetail" parameterType="BizBuildCheckRecordDetail">
+        update biz_build_check_record_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="checkId != null">check_id = #{checkId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildCheckRecordDetailById" parameterType="Long">
+        delete from biz_build_check_record_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildCheckRecordDetailByIds" parameterType="String">
+        delete from biz_build_check_record_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getCheckRecordDetailList" resultMap="BizBuildCheckRecordDetailResult">
+        <include refid="selectBizBuildCheckRecordDetailVo"/>
+        <where> a.del_flag = 0
+            <if test="checkId != null "> and a.check_id = #{checkId}</if>
+        </where>
+        order by a.create_time desc
+    </select>
+</mapper>

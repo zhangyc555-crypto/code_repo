@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.system.mapper.SysUserMapper">
+
+    <resultMap type="SysUser" id="SysUserResult">
+        <id     property="userId"       column="user_id"      />
+        <result property="deptId"       column="dept_id"      />
+        <result property="userName"     column="user_name"    />
+        <result property="nickName"     column="nick_name"    />
+        <result property="email"        column="email"        />
+        <result property="phonenumber"  column="phonenumber"  />
+        <result property="sex"          column="sex"          />
+        <result property="avatar"       column="avatar"       />
+        <result property="password"     column="password"     />
+        <result property="status"       column="status"       />
+        <result property="delFlag"      column="del_flag"     />
+        <result property="loginIp"      column="login_ip"     />
+        <result property="loginDate"    column="login_date"   />
+        <result property="createBy"     column="create_by"    />
+        <result property="createTime"   column="create_time"  />
+        <result property="updateBy"     column="update_by"    />
+        <result property="updateTime"   column="update_time"  />
+        <result property="remark"       column="remark"       />
+		<result property="userType"       column="user_type"       />
+		<result property="workingYear"       column="working_year"       />
+		<result property="teamId"       column="team_id"       />
+		<result property="teamName"       column="team_name"       />
+		<result property="address"       column="address"       />
+		<result property="age"     column="age"      />
+		<result property="openId"     column="open_id"      />
+		<result property="isCollect"     column="isCollect"      />
+		<result property="fitmentStyle"     column="fitment_style"      />
+		<result property="projectCount"     column="project_count"      />
+		<result property="roleKey"     column="role_key"      />
+		<result property="supplierId"     column="supplier_id"      />
+		<result property="leaderId" column="leaderId"/>
+		<result property="caseNum" column="caseNum"/>
+        <association property="dept"    javaType="SysDept"         resultMap="deptResult" />
+        <collection  property="roles"   javaType="java.util.List"  resultMap="RoleResult" />
+    </resultMap>
+
+    <resultMap id="deptResult" type="SysDept">
+        <id     property="deptId"    column="dept_id"     />
+        <result property="parentId"  column="parent_id"   />
+        <result property="deptName"  column="dept_name"   />
+        <result property="ancestors" column="ancestors"   />
+        <result property="orderNum"  column="order_num"   />
+        <result property="leader"    column="leader"      />
+        <result property="status"    column="dept_status" />
+    </resultMap>
+
+    <resultMap id="RoleResult" type="SysRole">
+        <id     property="roleId"       column="role_id"        />
+        <result property="roleName"     column="role_name"      />
+        <result property="roleKey"      column="role_key"       />
+        <result property="roleSort"     column="role_sort"      />
+        <result property="dataScope"    column="data_scope"     />
+        <result property="status"       column="role_status"    />
+    </resultMap>
+
+	<sql id="selectUserVo">
+        select u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status,u.age, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark,
+        d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,u.supplier_id,
+        r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status,u.user_type,
+        u.working_year,u.address,u.open_id,u.fitment_style,ifnull(team.team_id,t.id)as team_id,ifnull(team.team_name,t.team_name)as team_name
+        from sys_user u
+		    left join sys_dept d on u.dept_id = d.dept_id
+		    left join sys_user_role ur on u.user_id = ur.user_id
+		    left join sys_role r on r.role_id = ur.role_id
+		    left join biz_fitment_team t on t.leader_id = u.user_id and t.del_flag = 0
+		    left join (select m.team_id,t.team_name,m.user_id from biz_fitment_team t left join biz_fitment_team_member m
+		    on m.team_id = t.id and t.del_flag = 0 and m.del_flag = 0) team on team.user_id = u.user_id
+    </sql>
+
+    <select id="selectUserList" parameterType="SysUser" resultMap="SysUserResult">
+		<include refid="selectUserVo"/>
+		where u.del_flag = '0' and u.user_type != '00' and u.user_type != '01'
+		<if test="userId != null and userId != 0">
+			AND u.user_id = #{userId}
+		</if>
+		<if test="userName != null and userName != ''">
+			AND u.user_name like concat('%', #{userName}, '%')
+		</if>
+		<if test="nickName != null and nickName != ''">
+			AND u.nick_name like concat('%', #{nickName}, '%')
+		</if>
+		<if test="status != null and status != ''">
+			AND u.status = #{status}
+		</if>
+		<if test="userType != null and userType != ''">
+			AND u.user_type = #{userType}
+		</if>
+		<if test="roleKey != null and roleKey != ''">
+			AND r.role_key = #{roleKey}
+		</if>
+		<if test="phonenumber != null and phonenumber != ''">
+			AND u.phonenumber like concat('%', #{phonenumber}, '%')
+		</if>
+		<if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+			AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+		</if>
+		<if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+			AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+		</if>
+		<if test="deptId != null and deptId != 0">
+			AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId}, ancestors) ))
+		</if>
+		order by r.role_sort asc,u.create_time desc
+	</select>
+
+	<select id="selectAllocatedList" parameterType="SysUser" resultMap="SysUserResult">
+	    select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+	    from sys_user u
+			 left join sys_dept d on u.dept_id = d.dept_id
+			 left join sys_user_role ur on u.user_id = ur.user_id
+			 left join sys_role r on r.role_id = ur.role_id
+	    where u.del_flag = '0' and r.role_id = #{roleId}
+	    <if test="userName != null and userName != ''">
+			AND u.user_name like concat('%', #{userName}, '%')
+		</if>
+		<if test="nickName != null and nickName != ''">
+			AND u.nick_name like concat('%', #{nickName}, '%')
+		</if>
+		<if test="phonenumber != null and phonenumber != ''">
+			AND u.phonenumber like concat('%', #{phonenumber}, '%')
+		</if>
+	</select>
+
+	<select id="selectUnallocatedList" parameterType="SysUser" resultMap="SysUserResult">
+	    select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+	    from sys_user u
+			 left join sys_dept d on u.dept_id = d.dept_id
+			 left join sys_user_role ur on u.user_id = ur.user_id
+			 left join sys_role r on r.role_id = ur.role_id
+	    where u.del_flag = '0' and (r.role_id != #{roleId} or r.role_id IS NULL)
+		and u.user_type != '00'
+	    and u.user_id not in (select u.user_id from sys_user u inner join sys_user_role ur on u.user_id = ur.user_id and ur.role_id = #{roleId})
+	    <if test="userName != null and userName != ''">
+			AND u.user_name like concat('%', #{userName}, '%')
+		</if>
+		<if test="phonenumber != null and phonenumber != ''">
+			AND u.phonenumber like concat('%', #{phonenumber}, '%')
+		</if>
+	</select>
+
+	<select id="selectUserByUserName" parameterType="String" resultMap="SysUserResult">
+	    <include refid="selectUserVo"/>
+		where u.user_name = #{userName} and u.del_flag = '0'
+	</select>
+
+	<select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
+		<include refid="selectUserVo"/>
+		where u.user_id = #{userId}
+	</select>
+
+	<select id="getClientInfo" parameterType="Long" resultMap="SysUserResult">
+		select id as user_id, create_time, create_by, update_time, update_by, del_flag, phone as phonenumber, nick_name, sex, age, user_name, address,avatar,status,open_id from wx_client
+		where id = #{clientId}
+	</select>
+
+	<select id="getClientInfoBuPhone" parameterType="String" resultMap="SysUserResult">
+		select id as user_id, create_time, create_by, update_time, update_by, del_flag, phone as phonenumber, nick_name, sex, age, user_name, address,avatar,status,open_id from wx_client
+		where id = #{clientId}
+	</select>
+
+	<select id="selectUserByUserId" parameterType="Long" resultMap="SysUserResult">
+		select * from sys_user
+		where user_id = #{userId} and del_flag = '0' and status='0'
+	</select>
+
+	<select id="selectUserByUserIdList" resultMap="SysUserResult">
+		select * from sys_user
+		where  del_flag = '0' and status='0'
+		<foreach collection="userIdList" item="item" open=" and user_id in( " close=")" separator=",">
+			#{item}
+		</foreach>
+	</select>
+
+	<select id="checkUserNameUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, user_name from sys_user where user_name = #{userName} and del_flag = '0' limit 1
+	</select>
+
+	<select id="checkPhoneUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, phonenumber from sys_user where phonenumber = #{phonenumber} and del_flag = '0' limit 1
+	</select>
+
+	<select id="checkEmailUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, email from sys_user where email = #{email} and del_flag = '0' limit 1
+	</select>
+    <select id="selectUserListByRoleName" resultMap="SysUserResult">
+		select u.user_id, u.nick_name,  u.avatar, u.phonenumber, u.sex, u.status,u.age
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		where u.del_flag = '0' and r.role_key=#{roleKey} and u.status = '0'
+		<if test="user != null and user.nickName!=null and user.nickName != ''">
+			AND u.nick_name like concat('%', #{user.nickName}, '%')
+		</if>
+	</select>
+
+	<select id="selectLeaderListByRoleName" resultMap="SysUserResult">
+		select * from (
+		<if test="user.teamId!=null">
+			select u.user_id, u.nick_name, u.avatar, u.phonenumber, u.sex, u.status,u.age
+			from sys_user u
+			left join biz_fitment_team t on t.leader_id = u.user_id
+			where u.del_flag = '0' and u.status = '0' and t.id = #{user.teamId} and t.del_flag = '0'
+			<if test="user != null and user.nickName!=null and user.nickName != ''">
+				AND u.nick_name like concat('%', #{user.nickName}, '%')
+			</if>
+			union all
+		</if>
+		select u.user_id, u.nick_name, u.avatar, u.phonenumber, u.sex, u.status,u.age
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		where u.del_flag = '0' and r.role_key=#{roleKey} and u.status = '0'
+		and u.user_id not in (select distinct leader_id from biz_fitment_team where del_flag = '0')
+		<if test="user != null and user.nickName!=null and user.nickName != ''">
+			AND u.nick_name like concat('%', #{user.nickName}, '%')
+		</if>
+		) t
+	</select>
+
+	<select id="selectWorkerListByRoleName" resultMap="SysUserResult">
+		select u.user_id, u.nick_name, u.avatar, u.phonenumber, u.sex, u.status,u.age
+		from sys_user u
+		left join sys_user_role sur on sur.user_id = u.user_id
+		left join sys_role sr on sr.role_id = sur.role_id
+		left join biz_fitment_team_member t on t.user_id = u.user_id and t.del_flag = '0'
+		where u.del_flag = '0' and u.status = '0'
+		and sr.role_key = 'worker' and t.team_id is null
+		group by u.user_id, u.nick_name, u.avatar, u.phonenumber, u.sex, u.status,u.age
+		order by u.user_id
+	</select>
+
+	<select id="getWorkerList" resultMap="SysUserResult">
+		select u.user_id, u.nick_name, u.avatar, u.phonenumber, u.sex, u.status,u.age,
+		(select distinct leader_id from biz_fitment_team where del_flag = '0'
+		<if test="user.teamId != null">
+			and id = #{user.teamId}
+		</if>
+		) as leaderId
+		from sys_user u
+		left join biz_fitment_team_member t on t.user_id = u.user_id
+		where u.del_flag = '0' and u.status = '0' and t.del_flag = '0'
+		<if test="user.teamId != null">
+			and t.team_id = #{user.teamId}
+		</if>
+		or u.user_id in (select distinct leader_id from biz_fitment_team where del_flag = '0'
+		<if test="user.teamId != null">
+			and id = #{user.teamId}
+		</if>
+		)
+		order by case when u.user_id = leaderId then 1 else 2 end,u.user_id
+	</select>
+
+    <insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
+ 		insert into sys_user(
+ 			<if test="userId != null and userId != 0">user_id,</if>
+ 			<if test="deptId != null and deptId != 0">dept_id,</if>
+ 			<if test="userName != null and userName != ''">user_name,</if>
+ 			<if test="nickName != null and nickName != ''">nick_name,</if>
+ 			<if test="email != null and email != ''">email,</if>
+ 			<if test="avatar != null and avatar != ''">avatar,</if>
+ 			<if test="phonenumber != null and phonenumber != ''">phonenumber,</if>
+ 			<if test="sex != null and sex != ''">sex,</if>
+ 			<if test="password != null and password != ''">password,</if>
+ 			<if test="status != null and status != ''">status,</if>
+ 			<if test="createBy != null and createBy != ''">create_by,</if>
+ 			<if test="remark != null and remark != ''">remark,</if>
+			<if test="userType != null and userType != ''">user_type,</if>
+			<if test="workingYear != null ">working_year,</if>
+			<if test="teamId != null and teamId != ''">team_id,</if>
+			<if test="address != null and address != ''">address,</if>
+			<if test="age != null">age,</if>
+			<if test="openId != null and openId != ''">open_id,</if>
+			<if test="supplierId != null">supplier_id,</if>
+ 			create_time
+ 		)values(
+ 			<if test="userId != null and userId != ''">#{userId},</if>
+ 			<if test="deptId != null and deptId != ''">#{deptId},</if>
+ 			<if test="userName != null and userName != ''">#{userName},</if>
+ 			<if test="nickName != null and nickName != ''">#{nickName},</if>
+ 			<if test="email != null and email != ''">#{email},</if>
+ 			<if test="avatar != null and avatar != ''">#{avatar},</if>
+ 			<if test="phonenumber != null and phonenumber != ''">#{phonenumber},</if>
+ 			<if test="sex != null and sex != ''">#{sex},</if>
+ 			<if test="password != null and password != ''">#{password},</if>
+ 			<if test="status != null and status != ''">#{status},</if>
+ 			<if test="createBy != null and createBy != ''">#{createBy},</if>
+ 			<if test="remark != null and remark != ''">#{remark},</if>
+			<if test="userType != null and userType != ''">#{userType},</if>
+			<if test="workingYear != null ">#{workingYear},</if>
+			<if test="teamId != null and teamId != ''">#{teamId},</if>
+			<if test="address != null and address != ''">#{address},</if>
+			<if test="age != null">#{age},</if>
+			<if test="openId != null and openId != ''">#{openId},</if>
+			<if test="supplierId != null">#{supplierId},</if>
+ 			sysdate()
+ 		)
+	</insert>
+
+	<update id="updateUser" parameterType="SysUser">
+ 		update sys_user
+ 		<set>
+ 			<if test="deptId != null and deptId != 0">dept_id = #{deptId},</if>
+ 			<if test="nickName != null and nickName != ''">nick_name = #{nickName},</if>
+ 			<if test="email != null ">email = #{email},</if>
+ 			<if test="phonenumber != null ">phonenumber = #{phonenumber},</if>
+ 			<if test="sex != null and sex != ''">sex = #{sex},</if>
+ 			<if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+ 			<if test="password != null and password != ''">password = #{password},</if>
+ 			<if test="status != null and status != ''">status = #{status},</if>
+ 			<if test="loginIp != null and loginIp != ''">login_ip = #{loginIp},</if>
+ 			<if test="loginDate != null">login_date = #{loginDate},</if>
+ 			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+ 			<if test="remark != null">remark = #{remark},</if>
+			<if test="workingYear != null ">working_year = #{workingYear},</if>
+			<if test="teamId != null and teamId != ''">team_id = #{teamId},</if>
+			<if test="address != null and address != ''">address = #{address},</if>
+			<if test="age != null">age = #{age},</if>
+			<if test="openId != null and openId != ''">open_id = #{openId},</if>
+			<if test="fitmentStyle != null and fitmentStyle != ''">fitment_style = #{fitmentStyle},</if>
+ 			update_time = sysdate()
+ 		</set>
+ 		where user_id = #{userId}
+	</update>
+
+	<update id="updateUserStatus" parameterType="SysUser">
+ 		update sys_user set status = #{status} where user_id = #{userId}
+	</update>
+
+	<update id="updateUserAvatar" parameterType="SysUser">
+ 		update sys_user set avatar = #{avatar} where user_name = #{userName}
+	</update>
+
+	<update id="resetUserPwd" parameterType="SysUser">
+ 		update sys_user set password = #{password} where user_name = #{userName}
+	</update>
+
+	<delete id="deleteUserById" parameterType="Long">
+ 		update sys_user set del_flag = '2' where user_id = #{userId}
+ 	</delete>
+
+ 	<delete id="deleteUserByIds" parameterType="Long">
+ 		update sys_user set del_flag = '2' where user_id in
+ 		<foreach collection="array" item="userId" open="(" separator="," close=")">
+ 			#{userId}
+        </foreach>
+ 	</delete>
+
+	<!--重置密码-->
+	<update id="updatePwd" parameterType="SysUser">
+ 		update sys_user set password = #{password} where phonenumber = #{phone}
+	</update>
+
+	<update id="incrementProjectCount">
+		update sys_user set project_count = ifnull(project_count,0)+1
+		where user_id in
+		<foreach collection="userIdList" item="userId" open="(" separator="," close=")">
+			#{userId}
+		</foreach>
+	</update>
+
+	<select id="getUserByRoleKey" resultMap="SysUserResult">
+		select u.user_id, u.nick_name,  u.avatar, u.phonenumber, u.sex, u.status,u.age
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		where u.del_flag = '0' and u.status = '0' and u.user_type != '00'
+		<if test="roleKey != null and roleKey != ''">
+			and r.role_key = #{roleKey}
+		</if>
+		<if test="nickName != null and nickName != ''">
+			AND u.nick_name like concat('%', #{nickName}, '%')
+		</if>
+	</select>
+
+	<select id="getUserByRoleKeyUserName" resultMap="SysUserResult">
+		select u.user_id, u.nick_name,  u.avatar, u.phonenumber, u.sex, u.status,u.age
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		where u.del_flag = '0' and u.status = '0' and u.user_type != '00'
+		<if test="roleKey != null and roleKey != ''">
+			and r.role_key = #{roleKey}
+		</if>
+		<if test="userName != null and userName != ''">
+			AND u.user_name like concat('%', #{userName}, '%')
+		</if>
+	</select>
+
+
+	<select id="getClientUserByRoleKey" resultMap="SysUserResult">
+		select u.user_id, u.nick_name, u.working_year , u.avatar, u.phonenumber, u.sex, u.status,u.age,if(c.user_id is null,0,1) as isCollect
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		left join wx_client_collect_record c on c.user_id = u.user_id and c.del_flag = '0' and c.type = '0'
+		<if test="clientId != null">and c.client_id = #{clientId}</if>
+		where u.del_flag = '0' and u.status = '0' and u.user_type != '00'
+		<if test="roleKey != null">and r.role_key=#{roleKey}</if>
+	</select>
+
+	<select id="selectArchitectListByRoleName" resultType="com.soft863.system.domain.response.ArchitectVO">
+		select
+			u.user_id as userId,
+			u.nick_name as nickName,
+			u.avatar,
+			u.working_year as workingYear,
+			u.sex,
+			u.age,
+			u.remark,
+			u.fitment_style as fitmentStyle,
+			ifnull(t.project_count, 0) as projectCount
+		<if test="clientId!=null">
+			,(case when c.id is null then '0' else '1' end) as collectFlag
+		</if>
+		from
+			sys_user u
+				left join sys_user_role ur on
+				u.user_id = ur.user_id
+				left join sys_role r on
+						r.role_id = ur.role_id
+					and r.del_flag = '0'
+				left join (
+				select
+					count(1) as project_count,
+					architect_user_id
+				from
+					biz_architect_case
+				where
+					del_flag = '0'
+				  and show_flag = '1' group by architect_user_id) t on
+				u.user_id = t.architect_user_id
+		<if test="clientId!=null">
+			left join wx_client_collect_record c on
+			u.user_id = c.user_id and c.client_id=#{clientId} and c.`type` = '2' and c.del_flag = '0'
+		</if>
+		where
+			u.del_flag = '0'
+		  and r.role_key =#{roleKey}
+		  and u.status = '0'
+		  <if test="fitmentStyle!=null and fitmentStyle!=''">
+			  <foreach collection="fitmentStyle.split(',')" open=" and ( " close=")" separator=" or " item="item">
+				  find_in_set(#{item},u.fitment_style)
+			  </foreach>
+		  </if>
+	</select>
+
+	<select id="architectInfo" resultType="com.soft863.system.domain.response.ArchitectVO">
+		select
+			u.user_id as userId,
+			u.nick_name as nickName,
+			u.avatar,
+			u.working_year as workingYear,
+			u.sex,
+			u.age,
+			u.remark,
+			u.fitment_style as fitmentStyle,
+			(select
+				count(id)
+				from
+				biz_architect_case
+				where
+				del_flag = '0'
+				and show_flag = '1' and architect_user_id = u.user_id) as projectCount,
+		    (select count(*) from wx_client_collect_record c where c.user_id = u.user_id and c.`type` = '2' and c.del_flag = '0') as collectCount
+		<if test="clientId!=null">
+			,(case when c.id is null then '0' else '1' end) as collectFlag
+		</if>
+		from
+			sys_user u
+				<if test="clientId!=null">
+					left join wx_client_collect_record c on
+					u.user_id = c.user_id and c.`type` = '2' and c.client_id = #{clientId} and c.del_flag = '0'
+				</if>
+		where
+			 u.user_id=#{userId}
+	</select>
+
+	<select id="majordomoInfo" resultType="com.soft863.system.domain.response.MajordomoVO">
+		select
+			u.user_id as userId,
+			u.nick_name as nickName,
+			u.avatar,
+			u.working_year as workingYear,
+			u.sex,
+			u.age,
+			u.remark,
+		(select count(id)
+		from biz_majordomo_case where del_flag = '0' and majordomo_user_id = u.user_id) as projectCount,
+		(select count(*) from wx_client_collect_record where del_flag = '0' and type='0' and is_collect='1' and user_id=u.user_id) as  collectCount
+		<if test="clientId!=null">
+			,(case when c.id is null then '0' else '1' end) as collectFlag
+		</if>
+		from
+			sys_user u
+				<if test="clientId!=null">
+					left join wx_client_collect_record c on
+					u.user_id = c.user_id and c.client_id=#{clientId} and c.del_flag = '0' and c.is_collect='1' and c.type='0'
+				</if>
+		where
+			 u.user_id=#{userId}
+	</select>
+
+	<select id="getUserByOpenId"  resultMap="SysUserResult">
+		<include refid="selectUserVo"/>
+		where u.open_id = #{openId}
+	</select>
+
+	<select id="getWorkList"  resultType="com.soft863.system.domain.vo.SysUserInfoVO">
+		select u.user_id as userId, u.nick_name as nickName
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		where u.del_flag = '0' and u.status = '0' and u.user_type != '00'
+		<if test="roleKey != null and roleKey != ''">
+			and r.role_key = #{roleKey}
+		</if>
+	</select>
+
+	<!--收藏的列表（管家、设计师）-->
+	<select id="getCollectMajordomoList" resultMap="SysUserResult">
+		select u.user_id, u.nick_name,u.working_year ,u.avatar, u.phonenumber, u.sex, u.status,u.age,if(c.user_id is null,0,1) as isCollect
+		<if test="type != null and type != ''">
+			,ifnull(s.caseNum,0) as caseNum
+		</if>
+		from sys_user u
+		left join sys_user_role ur on u.user_id = ur.user_id
+		left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+		left join wx_client_collect_record c on c.user_id = u.user_id and c.del_flag = '0'
+		<if test="type != null and type != ''">and c.type = #{type}</if>
+		<if test="type != null and type != ''">
+			<if test="type == 0">
+				left join (select bmc.majordomo_user_id,count(*) as caseNum from biz_majordomo_case bmc
+				left join sys_user su on su.user_id = bmc.majordomo_user_id and bmc.del_flag = 0
+				group by bmc.majordomo_user_id) s on s.majordomo_user_id = u.user_id
+			</if>
+			<if test="type == 2">
+				left join (select bac.architect_user_id,count(*) as caseNum from biz_architect_case bac
+				left join sys_user su on su.user_id = bac.architect_user_id and bac.del_flag = 0
+				where bac.show_flag = '1'
+				group by bac.architect_user_id) s on s.architect_user_id = u.user_id
+			</if>
+		</if>
+		where u.del_flag = '0' and u.status = '0' and u.user_type != '00'
+		<if test="clientId != null">and c.client_id = #{clientId}</if>
+		group by u.user_id, u.nick_name,u.working_year ,u.avatar, u.phonenumber, u.sex, u.status,u.age
+		,c.user_id
+		<if test="type != null and type != ''">
+			,s.caseNum
+		</if>
+	</select>
+
+	<select id="selectArchitectCollectAvatarList" resultType="java.lang.String">
+		select t1.avatar from wx_client t1
+		left join wx_client_collect_record t2 on t1.id=t2.client_id
+		where t2.user_id = #{architectUserId} and t2.del_flag='0' and t2.`type` = '2'
+		limit 5
+	</select>
+</mapper>

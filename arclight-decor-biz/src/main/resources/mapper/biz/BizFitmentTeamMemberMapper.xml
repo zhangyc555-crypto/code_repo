@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizFitmentTeamMemberMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizFitmentTeamMember" id="BizFitmentTeamMemberResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="userId"    column="user_id"    />
+        <result property="teamId"    column="team_id"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="leaderFlag"    column="leader_flag"    />
+        <result property="projectCount"    column="project_count"    />
+    </resultMap>
+
+    <sql id="selectBizFitmentTeamMemberVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, user_id, team_id from biz_fitment_team_member
+    </sql>
+
+    <select id="selectBizFitmentTeamMemberList"  resultMap="BizFitmentTeamMemberResult">
+        <include refid="selectBizFitmentTeamMemberVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="teamId != null "> and team_id = #{teamId}</if>
+        </where>
+    </select>
+
+    <select id="selectListByTeamId"  resultMap="BizFitmentTeamMemberResult">
+        select
+            t2.user_id,
+            t1.id as team_id,
+            t2.nick_name,
+            t2.avatar,
+            ifnull(t2.project_count,0) as project_count,
+            '1' as leader_flag
+        from
+            biz_fitment_team t1
+            inner join sys_user t2 on t1.leader_id=t2.user_id
+        where t1.id = #{teamId} and t1.del_flag = '0'
+        union all
+        select
+            t1.user_id,
+            t1.team_id,
+            t2.nick_name,
+            t2.avatar,
+            ifnull(t2.project_count,0) as project_count,
+            '0' as leader_flag
+        from
+            biz_fitment_team_member t1
+            inner join sys_user t2 on t1.user_id=t2.user_id
+        where t1.team_id = #{teamId} and t1.del_flag = '0'
+    </select>
+
+    <select id="selectByTeamId"  resultMap="BizFitmentTeamMemberResult">
+
+        select
+            t1.user_id,
+            t1.team_id,
+            t2.nick_name,
+            t2.avatar,
+            ifnull(t2.project_count,0) as project_count,
+            '0' as leader_flag
+        from
+            biz_fitment_team_member t1
+            inner join sys_user t2 on t1.user_id=t2.user_id
+        where t1.team_id = #{teamId} and t1.del_flag = '0'
+    </select>
+
+    <select id="selectUserIdListByTeamId"  resultType="long">
+        select
+            t1.leader_id
+        from
+            biz_fitment_team t1
+        where t1.id = #{teamId} and t1.del_flag = '0'
+        union all
+        select
+            t1.user_id
+        from
+            biz_fitment_team_member t1
+        where t1.team_id = #{teamId} and t1.del_flag = '0'
+    </select>
+
+    <select id="selectBizFitmentTeamMemberById" parameterType="Long" resultMap="BizFitmentTeamMemberResult">
+        <include refid="selectBizFitmentTeamMemberVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="existByTeamIdAndUserIdList" resultType="java.lang.Integer">
+        select 1 from biz_fitment_team_member
+        where del_flag='0'
+         <if test="teamId!=null"> and team_id &lt;> #{teamId} </if>
+         <if test="userIdList.size() > 0">
+             and user_id in
+             <foreach item="userId" collection="userIdList" open="(" separator="," close=")">
+                 #{userId}
+             </foreach>
+         </if>
+        limit 1
+    </select>
+
+    <insert id="insertBizFitmentTeamMember"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_fitment_team_member
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="teamId != null">team_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="teamId != null">#{teamId},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsert"  useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO biz_fitment_team_member
+        ( create_by, create_time, update_by, update_time, user_id, team_id)
+        VALUES
+        <foreach collection="teamMemberList" item="item" separator=",">
+            (
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.userId},
+            #{item.teamId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateBizFitmentTeamMember" >
+        update biz_fitment_team_member
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizFitmentTeamMemberById" parameterType="Long">
+        delete from biz_fitment_team_member where id = #{id}
+    </delete>
+
+    <delete id="deleteBizFitmentTeamMemberByTeamId">
+        update biz_fitment_team_member set del_flag = '1' where team_id = #{teamId}
+    </delete>
+
+    <delete id="deleteBizFitmentTeamMemberByIds" parameterType="String">
+        delete from biz_fitment_team_member where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

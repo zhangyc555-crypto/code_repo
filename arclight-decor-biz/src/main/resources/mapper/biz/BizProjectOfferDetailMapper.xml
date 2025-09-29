@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProjectOfferDetailMapper">
+
+    <resultMap type="BizProjectOfferDetail" id="BizProjectOfferDetailResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="item"    column="item"    />
+        <result property="materials"    column="materials"    />
+        <result property="price"    column="price"    />
+        <result property="unit"    column="unit"    />
+        <result property="specification"    column="specification"    />
+        <result property="materialPrediction"    column="material_prediction"    />
+        <result property="materialPrice"    column="material_price"    />
+        <result property="manualPrediction"    column="manual_prediction"    />
+        <result property="manualPrice"    column="manual_price"    />
+        <result property="isMain"    column="is_main"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="brand"    column="brand"    />
+        <result property="model"    column="model"    />
+    </resultMap>
+
+    <sql id="selectBizProjectOfferDetailVo">
+         select a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.item, a.materials,
+         a.price, a.unit, a.specification, a.material_prediction, a.material_price, a.manual_prediction, a.manual_price,
+         a.is_main, a.supplier_id, a.project_code,
+         ifnull(b.brand,c.brand) as brand,ifnull(b.model,c.model) as model from biz_project_offer_detail a
+         left join biz_product b on b.supplier_id = a.supplier_id
+         and a.is_main = '1' and a.materials = b.product_name and b.del_flag = 0
+         left join biz_auxiliary_material c on c.supplier_id = a.supplier_id
+         and a.is_main = '0' and c.auxiliary_material_name = a.materials and c.del_flag = 0
+     </sql>
+
+    <select id="selectBizProjectOfferDetailList" parameterType="BizProjectOfferDetail" resultMap="BizProjectOfferDetailResult">
+        <if test="maFlag != null and maFlag != ''">
+            select a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.item, a.materials,
+            a.price, a.unit, a.specification, sum(a.material_prediction + x.num) as material_prediction, a.material_price, a.manual_prediction, a.manual_price,
+            a.is_main, a.supplier_id, a.project_code,1 as flag,'' as remark,
+            ifnull(b.brand,c.brand) as brand,ifnull(b.model,c.model) as model from biz_project_offer_detail a
+            left join biz_product b on b.supplier_id = a.supplier_id
+            and a.is_main = '1' and a.materials = b.product_name and b.del_flag = 0
+            left join biz_auxiliary_material c on c.supplier_id = a.supplier_id
+            and a.is_main = '0' and c.auxiliary_material_name = a.materials and c.del_flag = 0
+            left join (select mr.item,mr.materials,mr.num from wx_material_alter_record mr
+            left join wx_material_alter_apply ma on ma.id = mr.alter_id
+            left join biz_product b on b.supplier_id = mr.supplier_id
+            and mr.materials = b.product_name and b.del_flag = 0
+            left join biz_auxiliary_material c on c.supplier_id = mr.supplier_id
+            and c.auxiliary_material_name = mr.materials and c.del_flag = 0
+            left join biz_project_offer_detail bd on bd.project_code = ma.project_code
+            and bd.item = mr.item and bd.materials = mr.materials
+            where ma.status = '4' and ma.`type` = '1'
+            and bd.project_code = #{projectCode}) x on x.item = a.item and x.materials = a.materials
+            where a.del_flag = 0 and a.project_code = #{projectCode}
+            <if test="isMain != null and isMain != ''">
+                <if test="isMain == 4">
+                    and a.is_main in ('0','1')
+                    <if test="item != null  and item != ''">
+                        <if test="item == 0">
+                            and a.item = '0'
+                        </if>
+                        <if test="item == 1">
+                            and a.item in('1','2')
+                        </if>
+                        <if test="item == 2">
+                            and a.item in('3','4')
+                        </if>
+                        <if test="item == 3">
+                            and a.item in('5')
+                        </if>
+                    </if>
+                </if>
+            </if>
+            group by a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.item, a.materials,
+            a.price, a.unit, a.specification, a.material_price, a.manual_prediction, a.manual_price,
+            a.is_main, a.supplier_id, a.project_code,b.brand,c.brand,b.model,c.model
+        </if>
+        <if test="maFlag == null or maFlag == ''">
+            select a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.item, a.materials,
+            a.price, a.unit, a.specification, a.material_prediction, a.material_price, a.manual_prediction, a.manual_price,
+            a.is_main, a.supplier_id, a.project_code,a.remark,
+            a.brand,a.model from (select a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.item, a.materials,
+            a.price, a.unit, a.specification, a.material_prediction, a.material_price, a.manual_prediction, a.manual_price,
+            a.is_main, a.supplier_id, a.project_code,1 as flag,'' as remark,
+            ifnull(b.brand,c.brand) as brand,ifnull(b.model,c.model) as model from biz_project_offer_detail a
+            left join biz_product b on b.supplier_id = a.supplier_id
+            and a.is_main = '1' and a.materials = b.product_name and b.del_flag = 0
+            left join biz_auxiliary_material c on c.supplier_id = a.supplier_id
+            and a.is_main = '0' and c.auxiliary_material_name = a.materials and c.del_flag = 0
+            where a.del_flag = 0
+            union
+            select mr.id,mr.del_flag,mr.create_by,mr.create_time,mr.update_by,mr.update_time,mr.item, mr.materials,
+            mr.price, mr.unit, mr.specification, mr.num as material_prediction, bd.material_price, bd.manual_prediction, bd.manual_price,
+            mr.is_main, mr.supplier_id, ma.project_code,2 as flag,case when mr.`type` = 1 then '增材' else '减材' end as remark,
+            ifnull(b.brand,c.brand) as brand,ifnull(b.model,c.model) as model  from wx_material_alter_record mr
+            left join wx_material_alter_apply ma on ma.id = mr.alter_id
+            left join biz_product b on b.supplier_id = mr.supplier_id
+            and mr.materials = b.product_name and b.del_flag = 0
+            left join biz_auxiliary_material c on c.supplier_id = mr.supplier_id
+            and c.auxiliary_material_name = mr.materials and c.del_flag = 0
+            left join biz_project_offer_detail bd on bd.project_code = ma.project_code
+            and bd.item = mr.item and bd.materials = mr.materials
+            where ma.status = '4' and ma.`type` = '1') a
+            <where>  a.del_flag = 0
+                <if test="isMain != 4">
+                    <if test="item != null  and item != ''"> and a.item = #{item}</if>
+                </if>
+                <if test="materials != null  and materials != ''"> and a.materials = #{materials}</if>
+                <if test="price != null "> and a.price = #{price}</if>
+                <if test="unit != null  and unit != ''"> and a.unit = #{unit}</if>
+                <if test="specification != null  and specification != ''"> and a.specification = #{specification}</if>
+                <if test="materialPrediction != null "> and a.material_prediction = #{materialPrediction}</if>
+                <if test="materialPrice != null "> and a.material_price = #{materialPrice}</if>
+                <if test="manualPrediction != null "> and a.manual_prediction = #{manualPrediction}</if>
+                <if test="manualPrice != null "> and a.manual_price = #{manualPrice}</if>
+                <if test="isMain != null and isMain != ''">
+                    <if test="isMain == 4">
+                        and a.is_main in ('0','1')
+                        <if test="item != null  and item != ''">
+                            <if test="item == 0">
+                                and a.item = '0'
+                            </if>
+                            <if test="item == 1">
+                                and a.item in('1','2')
+                            </if>
+                            <if test="item == 2">
+                                and a.item in('3','4')
+                            </if>
+                            <if test="item == 3">
+                                and a.item in('5')
+                            </if>
+                        </if>
+                    </if>
+                    <if test="isMain != 4">
+                        and a.is_main = #{isMain}
+                    </if>
+                </if>
+                <if test="supplierId != null "> and a.supplier_id = #{supplierId}</if>
+                <if test="projectCode != null "> and a.project_code = #{projectCode}</if>
+                <if test="isMainList !=null and isMainList.size>0">
+                    <foreach collection="isMainList" item="item" separator="," open=" and a.is_main in (" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </where>
+            order by a.item,a.materials,a.flag,a.id
+        </if>
+    </select>
+
+    <select id="selectBizProjectOfferDetailById" parameterType="Long" resultMap="BizProjectOfferDetailResult">
+        <include refid="selectBizProjectOfferDetailVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBizProjectOfferDetail" parameterType="BizProjectOfferDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_project_offer_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="item != null">item,</if>
+            <if test="materials != null">materials,</if>
+            <if test="price != null">price,</if>
+            <if test="unit != null">unit,</if>
+            <if test="specification != null">specification,</if>
+            <if test="materialPrediction != null">material_prediction,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="manualPrediction != null">manual_prediction,</if>
+            <if test="manualPrice != null">manual_price,</if>
+            <if test="isMain != null">is_main,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="projectCode != null">project_code,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="item != null">#{item},</if>
+            <if test="materials != null">#{materials},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="materialPrediction != null">#{materialPrediction},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="manualPrediction != null">#{manualPrediction},</if>
+            <if test="manualPrice != null">#{manualPrice},</if>
+            <if test="isMain != null">#{isMain},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizProjectOfferDetail" parameterType="BizProjectOfferDetail">
+        update biz_project_offer_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="materials != null">materials = #{materials},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="materialPrediction != null">material_prediction = #{materialPrediction},</if>
+            <if test="materialPrice != null">material_price = #{materialPrice},</if>
+            <if test="manualPrediction != null">manual_prediction = #{manualPrediction},</if>
+            <if test="manualPrice != null">manual_price = #{manualPrice},</if>
+            <if test="isMain != null">is_main = #{isMain},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizProjectOfferDetailById" parameterType="Long">
+        delete from biz_project_offer_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteBizProjectOfferDetailByIds" parameterType="String">
+        delete from biz_project_offer_detail where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOfferDetailByProjectCode" parameterType="String">
+        update biz_project_offer_detail set del_flag = 2 where project_code = #{projectCode}
+    </delete>
+
+    <select id="getOfferListByCode" resultMap="BizProjectOfferDetailResult">
+        <include refid="selectBizProjectOfferDetailVo"/>
+        <where> a.del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and a.project_code = #{projectCode}</if>
+        </where>
+    </select>
+
+    <select id="getTotalNum" resultType="Double">
+        SELECT SUM( COALESCE(material_price, 0) + COALESCE(manual_price, 0) ) AS total_sum
+        FROM biz_project_offer_detail
+        where del_flag = 0 and project_code = #{projectCode}
+    </select>
+
+    <select id="selectTotalByProjectCode" resultType="com.soft863.biz.domain.response.BizProjectOfferTotalVO">
+        select
+             sum(case when is_main = '1' then material_price else 0 end) as mainQuantity,
+             sum(case when is_main = '0' then material_price else 0 end) as auxiliaryQuantity,
+             sum(case when is_main = '2' then manual_price else 0 end) as labourQuantity
+         from biz_project_offer_detail
+         where del_flag = '0' and project_code = #{projectCode}
+    </select>
+
+    <select id="getOfferDetailList" resultMap="BizProjectOfferDetailResult">
+        select * from biz_project_offer_detail b
+        where b.del_flag = 0 and b.project_code = #{projectCode}
+        and b.is_main != '2' and b.supplier_id is not null
+    </select>
+</mapper>

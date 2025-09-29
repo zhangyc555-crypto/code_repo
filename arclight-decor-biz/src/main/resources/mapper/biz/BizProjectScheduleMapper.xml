@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizProjectScheduleMapper">
+
+    <resultMap type="BizProjectSchedule" id="BizProjectScheduleResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="item"    column="item"    />
+        <result property="context"    column="context"    />
+        <result property="clientPhone"    column="client_phone"    />
+        <result property="clientName"    column="clientName"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="supperId"    column="supper_id"    />
+        <result property="supper"    column="supper"    />
+        <result property="majordomoId"    column="majordomo_id"    />
+        <result property="majordomo"    column="majordomo"    />
+        <result property="overmanId"    column="overman_id"    />
+        <result property="overMan"    column="overMan"    />
+        <result property="isPlatform"    column="is_platform"    />
+        <result property="orderCode"    column="order_code"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="oldStartDate"    column="old_start_date"    />
+        <result property="oldEndDate"    column="old_end_date"    />
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="delayStartDate"    column="delay_start_date"    />
+        <result property="delayEndDate"    column="delay_end_date"    />
+    </resultMap>
+
+    <sql id="selectBizProjectScheduleVo">
+        select a.id, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.project_code, a.item,a.old_start_date,a.old_end_date,
+        a.context, a.client_phone, a.client_id,e.nick_name as clientName, a.supper_id,d.contact_person as supper, a.majordomo_id,b.nick_name as majordomo,
+        a.overman_id, b.nick_name as overMan,a.is_platform, a.order_code, a.start_date, a.end_date,a.delay_start_date,a.delay_end_date from biz_project_schedule a
+        left join sys_user b on b.user_id = a.majordomo_id
+        left join sys_user c on c.user_id = a.overman_id
+        left join sys_supplier d on d.id = a.supper_id
+        left join wx_client e on e.phone = a.client_phone
+    </sql>
+
+    <select id="selectBizProjectScheduleList" parameterType="BizProjectSchedule" resultMap="BizProjectScheduleResult">
+        <include refid="selectBizProjectScheduleVo"/>
+        <where>  a.del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and a.project_code = #{projectCode}</if>
+            <if test="item != null  and item != ''"> and a.item = #{item}</if>
+            <if test="context != null  and context != ''"> and a.context = #{context}</if>
+            <if test="clientPhone != null  and clientPhone != ''"> and a.client_phone = #{clientPhone}</if>
+            <if test="supperId != null "> and a.supper_id = #{supperId}</if>
+            <if test="majordomoId != null "> and a.majordomo_id = #{majordomoId}</if>
+            <if test="overmanId != null "> and a.overman_id = #{overmanId}</if>
+            <if test="clientId != null "> and a.client_id = #{clientId}</if>
+            <if test="isPlatform != null  and isPlatform != ''"> and a.is_platform = #{isPlatform}</if>
+            <if test="orderCode != null  and orderCode != ''"> and a.order_code = #{orderCode}</if>
+            <if test="startDate != null "> and a.start_date = #{startDate}</if>
+            <if test="endDate != null "> and a.end_date = #{endDate}</if>
+        </where>
+    </select>
+
+    <select id="selectBizProjectScheduleById" parameterType="Long" resultMap="BizProjectScheduleResult">
+        <include refid="selectBizProjectScheduleVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBizProjectSchedule" parameterType="BizProjectSchedule" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_project_schedule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="projectCode != null">project_code,</if>
+            <if test="item != null">item,</if>
+            <if test="context != null">context,</if>
+            <if test="clientPhone != null">client_phone,</if>
+            <if test="supperId != null">supper_id,</if>
+            <if test="majordomoId != null">majordomo_id,</if>
+            <if test="overmanId != null">overman_id,</if>
+            <if test="isPlatform != null">is_platform,</if>
+            <if test="orderCode != null">order_code,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="oldStartDate != null">old_start_date,</if>
+            <if test="oldEndDate != null">old_end_date,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+            <if test="item != null">#{item},</if>
+            <if test="context != null">#{context},</if>
+            <if test="clientPhone != null">#{clientPhone},</if>
+            <if test="supperId != null">#{supperId},</if>
+            <if test="majordomoId != null">#{majordomoId},</if>
+            <if test="overmanId != null">#{overmanId},</if>
+            <if test="isPlatform != null">#{isPlatform},</if>
+            <if test="orderCode != null">#{orderCode},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="oldStartDate != null">#{oldStartDate},</if>
+            <if test="oldEndDate != null">#{oldEndDate},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizProjectSchedule" parameterType="BizProjectSchedule">
+        update biz_project_schedule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+            <if test="item != null">item = #{item},</if>
+            <if test="context != null">context = #{context},</if>
+            <if test="clientPhone != null">client_phone = #{clientPhone},</if>
+            <if test="supperId != null">supper_id = #{supperId},</if>
+            <if test="majordomoId != null">majordomo_id = #{majordomoId},</if>
+            <if test="overmanId != null">overman_id = #{overmanId},</if>
+            <if test="isPlatform != null">is_platform = #{isPlatform},</if>
+            <if test="orderCode != null">order_code = #{orderCode},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="oldStartDate != null">old_start_date = #{oldStartDate},</if>
+            <if test="oldEndDate != null">old_end_date = #{oldEndDate},</if>
+            <if test="delayStartDate != null">delay_start_date = #{delayStartDate},</if>
+            <if test="delayEndDate != null">delay_end_date = #{delayEndDate},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizProjectScheduleById" parameterType="Long">
+        delete from biz_project_schedule where id = #{id}
+    </delete>
+
+    <delete id="deleteBizProjectScheduleByIds" parameterType="String">
+        delete from biz_project_schedule where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteScheduleByCode" parameterType="String">
+        update  biz_project_schedule set del_flag = 2 where project_code = #{projectCode}
+    </delete>
+
+    <select id="getScheduleListByCode" resultMap="BizProjectScheduleResult">
+        select item,project_code,min(start_date) as start_date,max(end_date) as end_date from biz_project_schedule
+        <where> del_flag = 0
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+        </where>
+        group by item,project_code
+    </select>
+
+    <select id="getMinStartDateByCode" resultMap="BizProjectScheduleResult">
+        select item,project_code,min(start_date) start_date from biz_project_schedule
+        <where> del_flag = 0
+            and project_code = #{projectCode}
+        </where>
+        group by item,project_code
+    </select>
+
+    <select id="getBuildItem" resultType="String">
+        select item from biz_project_schedule
+        where del_flag = 0 and project_code = #{projectCode}
+        group by item
+    </select>
+
+    <!--微信端（客户）查看的施工周期-->
+    <select id="getBuildDateByItem" resultType="com.soft863.biz.domain.vo.BizBuildScheduleVO">
+        select min(start_date) startDate,max(end_date) endDate from biz_project_schedule
+        where del_flag = 0
+        <if test="item != null and item != ''">and item = #{item}</if>
+        <if test="projectCode != null and projectCode != ''">and project_code = #{projectCode}</if>
+    </select>
+
+    <!--微信端（客户）查看的施工计划-->
+    <select id="getBuildPlan" resultMap="BizProjectScheduleResult">
+        select id,project_code,item ,context,start_date,end_date from biz_project_schedule
+        where del_flag = 0
+        <if test="dateStr != null">
+            and date_format(start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{dateStr},'%Y%m%d')
+            and date_format(end_date,'%Y%m%d') >= date_format(#{dateStr},'%Y%m%d')
+        </if>
+        <if test="item != null and item != ''">and item = #{item}</if>
+        <if test="projectCode != null and projectCode != ''">and project_code = #{projectCode}</if>
+    </select>
+
+    <select id="getScheduleList" resultMap="BizProjectScheduleResult">
+        select id,project_code,item ,context,start_date,end_date from biz_project_schedule
+        where del_flag = 0
+        <if test="dateStr != null">
+            and date_format(start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{dateStr},'%Y%m%d')
+            and date_format(end_date,'%Y%m%d') >= date_format(#{dateStr},'%Y%m%d')
+        </if>
+        <if test="projectCode != null and projectCode != ''">and project_code = #{projectCode}</if>
+        order by item desc limit 1
+    </select>
+
+    <select id="getDateVOByItem" resultType="com.soft863.biz.domain.vo.BizBuildScheduleListVO">
+        select min(start_date) startDate,max(end_date) endDate from biz_project_schedule
+        where del_flag = 0
+        <if test="item != null and item != ''">and item = #{item}</if>
+        <if test="projectCode != null and projectCode != ''">and project_code = #{projectCode}</if>
+    </select>
+
+    <select id="getWorker" resultType="String">
+        select u.nick_name from biz_set_build_worker a
+        left join biz_project_schedule b on b.id = a.schedule_id
+        left join sys_user u on u.user_id = a.user_id
+        where a.del_flag = 0
+        <if test="projectCode != null and projectCode != ''">
+            and b.project_code = #{projectCode}
+        </if>
+        <if test="item != null and item != ''">and b.item = #{item}</if>
+        group by u.user_id,u.nick_name
+    </select>
+
+    <select id="getScheduleNum" resultMap="BizProjectScheduleResult">
+        select item from biz_project_schedule
+        where del_flag = 0 and project_code = #{projectCode}
+        group by item
+    </select>
+
+    <select id="getFinallySchedule" resultMap="BizProjectScheduleResult">
+        select a.* from biz_project_schedule a
+        left join biz_project_info b on a.project_code = b.project_code
+        where a.del_flag = 0 and b.del_flag = 0 and b.id = #{projectId}
+        order by a.id desc limit 1
+    </select>
+
+    <select id="getScheduleListByDate" resultMap="BizProjectScheduleResult">
+        select a.*,b.id clientId,s.contact_phone from biz_project_schedule a
+        left join wx_client b on a.client_phone = b.phone and b.del_flag = 0
+        left join sys_supplier s on s.id = a.supper_id
+        where a.del_flag = 0 and date_format(start_date,'%Y%m%d') = date_format(#{dateStr},'%Y%m%d')
+    </select>
+
+    <select id="getBizProjectScheduleListByWork" resultMap="BizProjectScheduleResult">
+        select a.* from biz_project_schedule a
+        left join biz_set_build_worker b on a.id = b.schedule_id
+        where a.del_flag = 0 and b.del_flag = 0 and b.user_id = #{userId}
+        and a.project_code = #{projectCode}
+        <if test="item != null and item != ''">and a.item = #{item}</if>
+    </select>
+
+    <!--根据延期记录获取施工排期-->
+    <select id="getScheduleListByPostId" resultMap="BizProjectScheduleResult">
+        select a.* from biz_project_schedule a
+        left join biz_project_info b on a.project_code = b.project_code and b.del_flag = 0
+        where a.del_flag = 0
+        <if test="projectId != null">and b.id = #{projectId}</if>
+        <if test="scheduleId != null">and a.id = #{scheduleId}</if>
+        <if test="dateStr != null and dateStr != ''"> and
+            (date_format(a.start_date,'%Y%m%d') >= date_format(#{dateStr},'%Y%m%d') or
+            (date_format(a.start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{dateStr},'%Y%m%d') and
+            date_format(a.end_date,'%Y%m%d') >= date_format(#{dateStr},'%Y%m%d')))
+        </if>
+    </select>
+
+    <!--获取当天的施工内容（延期申请使用）-->
+    <select id="getScheduleContentList" resultMap="BizProjectScheduleResult">
+        select a.* from biz_project_schedule a
+        left join biz_project_info b on a.project_code = b.project_code and b.del_flag = 0
+        where a.del_flag = 0
+        <if test="projectId != null">and b.id = #{projectId}</if>
+        and date_format(a.start_date,'%Y%m%d') <![CDATA[ <= ]]> date_format(#{today},'%Y%m%d')
+        and date_format(a.end_date,'%Y%m%d') >= date_format(#{today},'%Y%m%d')
+    </select>
+</mapper>

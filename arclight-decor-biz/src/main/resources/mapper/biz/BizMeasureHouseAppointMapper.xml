@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizMeasureHouseAppointMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizMeasureHouseAppoint" id="BizMeasureHouseAppointResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="timePeriodType"    column="time_period_type"    />
+        <result property="appointDate"    column="appoint_date"    />
+        <result property="appointNo"    column="appoint_no"    />
+        <result property="appointConfigId"    column="appoint_config_id"    />
+        <result property="layout"    column="layout"    />
+        <result property="area"    column="area"    />
+        <result property="layoutName"    column="layout_name"    />
+        <result property="address"    column="address"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="sex"    column="sex"    />
+        <result property="status"    column="status"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="architectUserId"    column="architect_user_id"    />
+        <result property="measureCost"    column="measure_cost"    />
+        <result property="description"    column="description"    />
+        <result property="plan"    column="plan"    />
+        <result property="floorPlan"    column="floor_plan"    />
+        <result property="workingDrawing"    column="working_drawing"    />
+        <result property="effectPicture"    column="effect_picture"    />
+        <result property="detailOfferFileName"    column="detail_offer_file_name"    />
+        <result property="detailOfferFileUrl"    column="detail_offer_file_url"    />
+        <result property="architectNickName"    column="architect_nick_name"    />
+        <result property="measureTime"    column="measure_time"    />
+        <result property="architectPhone"    column="architect_phone"    />
+        <result property="fitmentType"    column="fitment_type"    />
+        <result property="fitmentStyle"    column="fitment_style"    />
+    </resultMap>
+
+    <sql id="selectBizMeasureHouseAppointVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, start_time, end_time, time_period_type, appoint_date, appoint_no, appoint_config_id, layout, area, layout_name, address, contact_phone, contact_person, sex, status, client_id, architect_user_id, measure_cost, description, plan, floor_plan, working_drawing, effect_picture, detail_offer_file_name, detail_offer_file_url,fitment_type,fitment_style from biz_measure_house_appoint
+    </sql>
+
+    <select id="selectBizMeasureHouseAppointList"  resultMap="BizMeasureHouseAppointResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.start_time,
+        t1.end_time,
+        t1.time_period_type,
+        t1.appoint_date,
+        t1.appoint_no,
+        t1.appoint_config_id,
+        t1.layout,
+        t1.area,
+        t1.layout_name,
+        t1.address,
+        t1.contact_phone,
+        t1.contact_person,
+        t1.sex,
+        t1.status,
+        t1.client_id,
+        t1.architect_user_id,
+        t1.measure_cost,
+        t1.description,
+        t1.plan,
+        t1.floor_plan,
+        t1.working_drawing,
+        t1.effect_picture,
+        t1.detail_offer_file_name,
+        t1.detail_offer_file_url,
+        t2.nick_name as architect_nick_name,
+        t2.phonenumber as architect_phone,
+        t1.fitment_type,
+        t1.fitment_style
+        from
+        biz_measure_house_appoint t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <where>
+            and t1.del_flag = '0'
+            <if test="startTime != null "> and t1.start_time = #{startTime}</if>
+            <if test="endTime != null "> and t1.end_time = #{endTime}</if>
+            <if test="timePeriodType != null  and timePeriodType != ''"> and t1.time_period_type = #{timePeriodType}</if>
+            <if test="appointDate != null "> and t1.appoint_date = #{appointDate}</if>
+            <if test="appointDateStart != null and appointDateEnd!=null"> and t1.appoint_date between #{appointDateStart} and #{appointDateEnd}</if>
+            <if test="appointNo != null  and appointNo != ''"> and t1.appoint_no = #{appointNo}</if>
+            <if test="appointConfigId != null "> and t1.appoint_config_id = #{appointConfigId}</if>
+            <if test="layout != null  and layout != ''"> and t1.layout = #{layout}</if>
+            <if test="area != null "> and t1.area = #{area}</if>
+            <if test="layoutName != null  and layoutName != ''"> and t1.layout_name like concat('%', #{layoutName}, '%')</if>
+            <if test="address != null  and address != ''"> and t1.address = #{address}</if>
+            <if test="contactPhone != null  and contactPhone != ''"> and t1.contact_phone = #{contactPhone}</if>
+            <if test="contactPerson != null  and contactPerson != ''"> and t1.contact_person like concat('%',#{contactPerson},'%')</if>
+            <if test="sex != null  and sex != ''"> and t1.sex = #{sex}</if>
+            <if test="status != null  and status != ''"> and t1.status = #{status}</if>
+            <if test="clientId != null "> and t1.client_id = #{clientId}</if>
+            <if test="architectUserId != null "> and t1.architect_user_id = #{architectUserId}</if>
+            <if test="architectNickName != null "> and t2.nick_name like concat('%',#{architectNickName},'%')</if>
+            <if test="measureCost != null "> and t1.measure_cost = #{measureCost}</if>
+            <if test="description != null  and description != ''"> and t1.description = #{description}</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="getBizMeasureHouseAppointList"  resultMap="BizMeasureHouseAppointResult">
+        select
+        t1.id,
+        t1.create_time,
+        t1.create_by,
+        t1.update_time,
+        t1.update_by,
+        t1.del_flag,
+        t1.start_time,
+        t1.end_time,
+        t1.time_period_type,
+        t1.appoint_date,
+        t1.appoint_no,
+        t1.appoint_config_id,
+        t1.layout,
+        t1.area,
+        t1.layout_name,
+        t1.address,
+        t1.contact_phone,
+        t1.contact_person,
+        t1.sex,
+        t1.status,
+        t1.client_id,
+        t1.architect_user_id,
+        t1.measure_cost,
+        t1.description,
+        t1.plan,
+        t1.floor_plan,
+        t1.working_drawing,
+        t1.effect_picture,
+        t1.detail_offer_file_name,
+        t1.detail_offer_file_url,
+        t1.fitment_style,
+        t2.nick_name as architect_nick_name,
+        t2.phonenumber as architect_phone,
+        (select min(create_time) from biz_measure_house_clock_in where appoint_id=t1.id) as measure_time
+        from
+        biz_measure_house_appoint t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        <where>
+            and t1.del_flag = '0' and t1.client_id = #{clientId}
+        </where>
+        order by id desc
+    </select>
+
+
+
+    <select id="selectBizMeasureHouseAppointById" parameterType="Long" resultMap="BizMeasureHouseAppointResult">
+        <include refid="selectBizMeasureHouseAppointVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBizMeasureHouseAppointDetail" parameterType="Long" resultMap="BizMeasureHouseAppointResult">
+        select t1.*,
+               t2.nick_name as architect_nick_name,
+               t2.phonenumber as architect_phone
+        from
+        biz_measure_house_appoint t1
+        left join sys_user t2 on t1.architect_user_id = t2.user_id
+        where t1.id = #{id}
+    </select>
+
+    <select id="selectAppointDateList" resultType="java.time.LocalDate">
+        select t1.appoint_date from
+        (select appoint_date,count(id) as appoint_count
+        from biz_measure_house_appoint
+        where del_flag='0'
+          and appoint_date between #{startDate} and #{endDate}
+          and status in('0','1','2')
+          and architect_user_id=#{architectUserId}
+        group by appoint_date) t1
+        left join (select count(id) as config_count from biz_measure_house_appoint_config where del_flag = '0' and status = '1') t2 on 1=1
+        where t1.appoint_count>=t2.config_count
+
+
+    </select>
+    <select id="selectCount" resultType="java.lang.Long">
+        select
+        count(id)
+        from biz_measure_house_appoint
+        where create_time>=#{startTime} and create_time &lt; #{endTime}
+    </select>
+
+    <select id="existByParam" resultType="java.lang.Integer">
+        select
+        1
+        from biz_measure_house_appoint
+        where del_flag = '0'
+        and appoint_date = #{appointDate}
+        and architect_user_id = #{architectUserId}
+        and status in('0','1','2')
+        and appoint_config_id = #{appointConfigId}
+        limit 1
+    </select>
+    <select id="selectListByParam" resultType="java.time.LocalDate">
+        select distinct appoint_date from biz_measure_house_appoint
+        where del_flag = '0'
+        and status in('0','1','2')
+        and architect_user_id = #{architectUserId}
+        <foreach collection="dateList" item="item" open=" and appoint_date in( " close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectCountByArchitectUserId" resultType="com.soft863.biz.domain.vo.WxArchitectTaskListVO">
+        select
+            count(id) as allCount,
+            count(case status when '0' then 1 end) as NoStartCount,
+            count(case status when '1' then 1 end) as proceedCount,
+            count(case status when '2' then 1 end) as finishCount
+        from biz_measure_house_appoint
+        where del_flag = '0'
+          and architect_user_id = #{architectUserId}
+    </select>
+
+    <insert id="insertBizMeasureHouseAppoint"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_measure_house_appoint
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="timePeriodType != null">time_period_type,</if>
+            <if test="appointDate != null">appoint_date,</if>
+            <if test="appointNo != null">appoint_no,</if>
+            <if test="appointConfigId != null">appoint_config_id,</if>
+            <if test="layout != null">layout,</if>
+            <if test="area != null">area,</if>
+            <if test="layoutName != null">layout_name,</if>
+            <if test="address != null">address,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="sex != null">sex,</if>
+            <if test="status != null">status,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="architectUserId != null">architect_user_id,</if>
+            <if test="measureCost != null">measure_cost,</if>
+            <if test="description != null">description,</if>
+            <if test="plan != null">plan,</if>
+            <if test="floorPlan != null">floor_plan,</if>
+            <if test="workingDrawing != null">working_drawing,</if>
+            <if test="effectPicture != null">effect_picture,</if>
+            <if test="detailOfferFileName != null">detail_offer_file_name,</if>
+            <if test="detailOfferFileUrl != null">detail_offer_file_url,</if>
+            <if test="fitmentType != null">fitment_type,</if>
+            <if test="fitmentStyle != null">fitment_style,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="timePeriodType != null">#{timePeriodType},</if>
+            <if test="appointDate != null">#{appointDate},</if>
+            <if test="appointNo != null">#{appointNo},</if>
+            <if test="appointConfigId != null">#{appointConfigId},</if>
+            <if test="layout != null">#{layout},</if>
+            <if test="area != null">#{area},</if>
+            <if test="layoutName != null">#{layoutName},</if>
+            <if test="address != null">#{address},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="status != null">#{status},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="architectUserId != null">#{architectUserId},</if>
+            <if test="measureCost != null">#{measureCost},</if>
+            <if test="description != null">#{description},</if>
+            <if test="plan != null">#{plan},</if>
+            <if test="floorPlan != null">#{floorPlan},</if>
+            <if test="workingDrawing != null">#{workingDrawing},</if>
+            <if test="effectPicture != null">#{effectPicture},</if>
+            <if test="detailOfferFileName != null">#{detailOfferFileName},</if>
+            <if test="detailOfferFileUrl != null">#{detailOfferFileUrl},</if>
+            <if test="fitmentType != null">#{fitmentType},</if>
+            <if test="fitmentStyle != null">#{fitmentStyle},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizMeasureHouseAppoint" >
+        update biz_measure_house_appoint
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="timePeriodType != null">time_period_type = #{timePeriodType},</if>
+            <if test="appointDate != null">appoint_date = #{appointDate},</if>
+            <if test="appointNo != null">appoint_no = #{appointNo},</if>
+            <if test="appointConfigId != null">appoint_config_id = #{appointConfigId},</if>
+            <if test="layout != null">layout = #{layout},</if>
+            <if test="area != null">area = #{area},</if>
+            <if test="layoutName != null">layout_name = #{layoutName},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="architectUserId != null">architect_user_id = #{architectUserId},</if>
+            <if test="measureCost != null">measure_cost = #{measureCost},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="plan != null">plan = #{plan},</if>
+            <if test="floorPlan != null">floor_plan = #{floorPlan},</if>
+            <if test="workingDrawing != null">working_drawing = #{workingDrawing},</if>
+            <if test="effectPicture != null">effect_picture = #{effectPicture},</if>
+            <if test="detailOfferFileName != null">detail_offer_file_name = #{detailOfferFileName},</if>
+            <if test="detailOfferFileUrl != null">detail_offer_file_url = #{detailOfferFileUrl},</if>
+            <if test="fitmentType != null">fitment_type = #{fitmentType},</if>
+            <if test="fitmentStyle != null">fitment_style = #{fitmentStyle},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizMeasureHouseAppointById" parameterType="Long">
+        delete from biz_measure_house_appoint where id = #{id}
+    </delete>
+
+    <delete id="deleteBizMeasureHouseAppointByIds" parameterType="String">
+        delete from biz_measure_house_appoint where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

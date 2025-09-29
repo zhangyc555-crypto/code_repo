@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.wx.mapper.WxClientCollectRecordMapper">
+    
+    <resultMap type="WxClientCollectRecord" id="WxClientCollectRecordResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="type"    column="type"    />
+        <result property="isCollect"    column="is_collect"    />
+    </resultMap>
+
+    <sql id="selectWxClientCollectRecordVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, client_id, user_id, type,is_collect from wx_client_collect_record
+    </sql>
+
+    <select id="selectWxClientCollectRecordList" parameterType="WxClientCollectRecord" resultMap="WxClientCollectRecordResult">
+        <include refid="selectWxClientCollectRecordVo"/>
+        <where>  del_flag = 0
+            <if test="clientId != null "> and client_id = #{clientId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+    
+    <select id="selectWxClientCollectRecordById" parameterType="Long" resultMap="WxClientCollectRecordResult">
+        <include refid="selectWxClientCollectRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertWxClientCollectRecord" parameterType="WxClientCollectRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into wx_client_collect_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="clientId != null">client_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="type != null">type,</if>
+            <if test="isCollect != null">is_collect,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="isCollect != null">#{isCollect},</if>
+         </trim>
+    </insert>
+
+    <update id="updateWxClientCollectRecord" parameterType="WxClientCollectRecord">
+        update wx_client_collect_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="isCollect != null">is_collect = #{isCollect},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWxClientCollectRecordById" parameterType="Long">
+        delete from wx_client_collect_record where id = #{id}
+    </delete>
+
+    <delete id="deleteWxClientCollectRecordByIds" parameterType="String">
+        delete from wx_client_collect_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="CancelCollect" parameterType="WxClientCollectRecord">
+        update wx_client_collect_record
+        <trim prefix="SET" suffixOverrides=",">
+            del_flag = 2,
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where client_id = #{clientId} and user_id = #{userId} and `type` = #{type}
+    </update>
+</mapper>

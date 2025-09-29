@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizAuxiliaryMaterialMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizAuxiliaryMaterial" id="BizAuxiliaryMaterialResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="auxiliaryMaterialName"    column="auxiliary_material_name"    />
+        <result property="status"    column="status"    />
+        <result property="auxiliaryMaterialNo"    column="auxiliary_material_no"    />
+        <result property="selectionTypeId"    column="selection_type_id"    />
+        <result property="classificationId"    column="classification_id"    />
+        <result property="brand"    column="brand"    />
+        <result property="price"    column="price"    />
+        <result property="sales"    column="sales"    />
+        <result property="stocks"    column="stocks"    />
+        <result property="model"    column="model"    />
+        <result property="specification"    column="specification"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierUserId"    column="supplier_user_id"    />
+        <result property="color"    column="color"    />
+        <result property="material"    column="material"    />
+        <result property="selectionTypeName"    column="selection_type_name"    />
+        <result property="classificationName"    column="classification_name"    />
+        <result property="supplierName"    column="company"    />
+        <result property="priceUnit"    column="price_unit"    />
+        <result property="inventoryUnit"    column="inventory_unit"    />
+    </resultMap>
+
+    <sql id="selectBizAuxiliaryMaterialVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, auxiliary_material_name, status, auxiliary_material_no, selection_type_id, classification_id, brand, price, sales, stocks, model, specification, supplier_id, supplier_user_id, color, material, price_unit, inventory_unit from biz_auxiliary_material
+    </sql>
+
+    <select id="getBizAuxiliaryMaterialList"  resultMap="BizAuxiliaryMaterialResult">
+        <include refid="selectBizAuxiliaryMaterialVo"/>
+        biz_auxiliary_material
+        <where>
+            and del_flag = '0'
+            <if test="auxiliaryMaterialName != null  and auxiliaryMaterialName != ''"> and auxiliary_material_name = #{auxiliaryMaterialName}</if>
+            <if test="id != null"> and id&lt;>#{id}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="getAuxiliaryMaterialList"  resultMap="BizAuxiliaryMaterialResult">
+        <include refid="selectBizAuxiliaryMaterialVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="auxiliaryMaterialName != null  and auxiliaryMaterialName != ''">
+              and (auxiliary_material_name like concat('%',#{auxiliaryMaterialName},'%') or auxiliary_material_no like concat('%',#{auxiliaryMaterialName},'%'))
+             </if>
+            <if test="idList != null and idList.size>0">
+                and id in
+                <foreach collection="idList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+             </if>
+            <if test="supplierUserId != null "> and supplier_user_id = #{supplierUserId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectBizAuxiliaryMaterialList"  resultMap="BizAuxiliaryMaterialResult">
+        select
+            t1.id,
+            t1.del_flag,
+            t1.create_by,
+            t1.create_time,
+            t1.update_by,
+            t1.update_time,
+            t1.auxiliary_material_name,
+            t1.status,
+            t1.auxiliary_material_no,
+            t1.selection_type_id,
+            t1.classification_id,
+            t1.brand,
+            t1.price,
+            t1.sales,
+            t1.stocks,
+            t1.model,
+            t1.specification,
+            t1.supplier_id,
+            t1.color,
+            t1.material,
+            t1.price_unit,
+            t1.inventory_unit,
+            t2.classification_name as selection_type_name,
+            t3.classification_name as classification_name,
+            t4.company
+        from
+        biz_auxiliary_material t1
+        left join biz_auxiliary_material_classification t2 on t1.selection_type_id = t2.id
+        left join biz_auxiliary_material_classification t3 on t1.classification_id = t3.id
+        left join sys_supplier t4 on t1.supplier_id = t4.id
+        <where>
+            and t1.del_flag = '0'
+            <if test="auxiliaryMaterialName != null  and auxiliaryMaterialName != ''"> and t1.auxiliary_material_name like concat('%', #{auxiliaryMaterialName}, '%')</if>
+            <if test="status != null  and status != ''"> and t1.status = #{status}</if>
+            <if test="auxiliaryMaterialNo != null  and auxiliaryMaterialNo != ''"> and t1.auxiliary_material_no  like concat('%', #{auxiliaryMaterialNo}, '%')</if>
+            <if test="selectionTypeId != null "> and t1.selection_type_id = #{selectionTypeId}</if>
+            <if test="classificationId != null "> and t1.classification_id = #{classificationId}</if>
+            <if test="brand != null  and brand != ''"> and t1.brand = #{brand}</if>
+            <if test="price != null "> and t1.price = #{price}</if>
+            <if test="sales != null "> and t1.sales = #{sales}</if>
+            <if test="stocks != null "> and t1.stocks = #{stocks}</if>
+            <if test="model != null  and model != ''"> and t1.model = #{model}</if>
+            <if test="specification != null  and specification != ''"> and t1.specification = #{specification}</if>
+            <if test="supplierId != null "> and t1.supplier_id = #{supplierId}</if>
+            <if test="supplierUserId != null "> and supplier_user_id = #{supplierUserId}</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="selectListByParam"  resultMap="BizAuxiliaryMaterialResult">
+        select
+            t1.id,
+            t1.auxiliary_material_name,
+            t1.auxiliary_material_no,
+            t1.selection_type_id,
+            t1.classification_id,
+            t1.brand,
+            t1.price,
+            t1.sales,
+            t1.stocks,
+            t1.model,
+            t1.specification,
+            t1.supplier_id,
+            t1.supplier_user_id,
+            t1.color,
+            t1.material,
+            t1.price_unit,
+            t1.inventory_unit,
+            t2.classification_name as selection_type_name,
+            t3.classification_name as classification_name
+        from
+        biz_auxiliary_material t1
+        left join biz_auxiliary_material_classification t2 on t1.selection_type_id = t2.id
+        left join biz_auxiliary_material_classification t3 on t1.classification_id = t3.id
+        <where>
+            and t1.del_flag = '0' and t1.status='1'
+            <foreach collection="list" item="item" open=" and ( " close=")" separator=" or ">
+                (t1.auxiliary_material_name=#{item.materials} and t1.supplier_id=#{item.supplierId})
+            </foreach>
+        </where>
+    </select>
+
+    <select id="selectBizAuxiliaryMaterialById" parameterType="Long" resultMap="BizAuxiliaryMaterialResult">
+        <include refid="selectBizAuxiliaryMaterialVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBizAuxiliaryMaterialDetail" parameterType="Long" resultMap="BizAuxiliaryMaterialResult">
+        select
+        t1.id,
+        t1.del_flag,
+        t1.create_by,
+        t1.create_time,
+        t1.update_by,
+        t1.update_time,
+        t1.auxiliary_material_name,
+        t1.status,
+        t1.auxiliary_material_no,
+        t1.selection_type_id,
+        t1.classification_id,
+        t1.brand,
+        t1.price,
+        t1.sales,
+        t1.stocks,
+        t1.model,
+        t1.specification,
+        t1.supplier_id,
+        t1.supplier_user_id,
+        t1.color,
+        t1.material,
+        t1.price_unit,
+        t1.inventory_unit,
+        t2.classification_name as selection_type_name,
+        t3.classification_name as classification_name,
+        t4.company
+        from
+        biz_auxiliary_material t1
+        left join biz_auxiliary_material_classification t2 on t1.selection_type_id = t2.id
+        left join biz_auxiliary_material_classification t3 on t1.classification_id = t3.id
+        left join sys_supplier t4 on t1.supplier_id = t4.id
+        where
+            t1.id=#{id} and  t1.del_flag = '0'
+    </select>
+
+    <insert id="insertBizAuxiliaryMaterial"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_auxiliary_material
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="auxiliaryMaterialName != null">auxiliary_material_name,</if>
+            <if test="status != null">status,</if>
+            <if test="auxiliaryMaterialNo != null">auxiliary_material_no,</if>
+            <if test="selectionTypeId != null">selection_type_id,</if>
+            <if test="classificationId != null">classification_id,</if>
+            <if test="brand != null">brand,</if>
+            <if test="price != null">price,</if>
+            <if test="sales != null">sales,</if>
+            <if test="stocks != null">stocks,</if>
+            <if test="model != null">model,</if>
+            <if test="specification != null">specification,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierUserId != null">supplier_user_id,</if>
+            <if test="color != null">color,</if>
+            <if test="material != null">material,</if>
+            <if test="priceUnit != null">price_unit,</if>
+            <if test="inventoryUnit != null">inventory_unit,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="auxiliaryMaterialName != null">#{auxiliaryMaterialName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="auxiliaryMaterialNo != null">#{auxiliaryMaterialNo},</if>
+            <if test="selectionTypeId != null">#{selectionTypeId},</if>
+            <if test="classificationId != null">#{classificationId},</if>
+            <if test="brand != null">#{brand},</if>
+            <if test="price != null">#{price},</if>
+            <if test="sales != null">#{sales},</if>
+            <if test="stocks != null">#{stocks},</if>
+            <if test="model != null">#{model},</if>
+            <if test="specification != null">#{specification},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierUserId != null">#{supplierUserId},</if>
+            <if test="color != null">#{color},</if>
+            <if test="material != null">#{material},</if>
+            <if test="priceUnit != null">#{priceUnit},</if>
+            <if test="inventoryUnit != null">#{inventoryUnit},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizAuxiliaryMaterial" >
+        update biz_auxiliary_material
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="auxiliaryMaterialName != null">auxiliary_material_name = #{auxiliaryMaterialName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auxiliaryMaterialNo != null">auxiliary_material_no = #{auxiliaryMaterialNo},</if>
+            <if test="selectionTypeId != null">selection_type_id = #{selectionTypeId},</if>
+            <if test="classificationId != null">classification_id = #{classificationId},</if>
+            <if test="brand != null">brand = #{brand},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="sales != null">sales = #{sales},</if>
+            <if test="stocks != null">stocks = #{stocks},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierUserId != null">supplier_user_id = #{supplierUserId},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="material != null">material = #{material},</if>
+            <if test="priceUnit != null">price_unit = #{priceUnit},</if>
+            <if test="inventoryUnit != null">inventory_unit = #{inventoryUnit},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateBySelectionTypeId" >
+        update biz_auxiliary_material
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="auxiliaryMaterialName != null">auxiliary_material_name = #{auxiliaryMaterialName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auxiliaryMaterialNo != null">auxiliary_material_no = #{auxiliaryMaterialNo},</if>
+            <if test="selectionTypeId != null">selection_type_id = #{selectionTypeId},</if>
+            <if test="classificationId != null">classification_id = #{classificationId},</if>
+            <if test="brand != null">brand = #{brand},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="sales != null">sales = #{sales},</if>
+            <if test="stocks != null">stocks = #{stocks},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="specification != null">specification = #{specification},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierUserId != null">supplier_user_id = #{supplierUserId},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="material != null">material = #{material},</if>
+            <if test="priceUnit != null">price_unit = #{priceUnit},</if>
+            <if test="inventoryUnit != null">inventory_unit = #{inventoryUnit},</if>
+        </trim>
+        where selection_type_id = #{selectionTypeId}
+    </update>
+
+    <delete id="deleteBizAuxiliaryMaterialById" parameterType="Long">
+        delete from biz_auxiliary_material where id = #{id}
+    </delete>
+
+    <update id="deleteBizAuxiliaryMaterialByIds" parameterType="String">
+        update biz_auxiliary_material set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectCount" resultType="long">
+        select count(id) from biz_auxiliary_material
+    </select>
+
+    <update id="batchUpdate">
+        update
+        biz_auxiliary_material
+        set stocks= case <foreach collection="list" item="item">
+        when auxiliary_material_no=#{item.productNo} then stocks-#{item.productCount}
+    </foreach>
+        end,
+        sales= case <foreach collection="list" item="item">
+        when auxiliary_material_no=#{item.productNo} then sales+#{item.productCount}
+    </foreach>
+        end,
+        update_time=now(),
+        update_by=#{updateBy}
+        where <foreach collection="list" item="item" open=" auxiliary_material_no in(" close=")" separator=",">
+        #{item.productNo}
+    </foreach>
+    </update>
+
+    <select id="selectByStocks" resultMap="BizAuxiliaryMaterialResult">
+        <include refid="selectBizAuxiliaryMaterialVo"/>
+        where del_flag = '0' and stocks &lt; #{warningStocks} and status = '1'
+    </select>
+
+    <select id="getAuxiliaryInfo"  resultMap="BizAuxiliaryMaterialResult">
+        <include refid="selectBizAuxiliaryMaterialVo"/>
+        where del_flag = 0 and supplier_id = #{supplierId} and auxiliary_material_name = #{materialName}
+    </select>
+</mapper>

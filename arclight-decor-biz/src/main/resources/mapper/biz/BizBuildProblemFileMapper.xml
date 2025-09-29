@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildProblemFileMapper">
+    
+    <resultMap type="BizBuildProblemFile" id="BizBuildProblemFileResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="problemId"    column="problem_id"    />
+        <result property="auditId"    column="audit_id"    />
+        <result property="url"    column="url"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectBizBuildProblemFileVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, problem_id, audit_id, url, type from biz_build_problem_file
+    </sql>
+
+    <select id="selectBizBuildProblemFileList" parameterType="BizBuildProblemFile" resultMap="BizBuildProblemFileResult">
+        <include refid="selectBizBuildProblemFileVo"/>
+        <where>  
+            <if test="problemId != null "> and problem_id = #{problemId}</if>
+            <if test="auditId != null "> and audit_id = #{auditId}</if>
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizBuildProblemFileById" parameterType="Long" resultMap="BizBuildProblemFileResult">
+        <include refid="selectBizBuildProblemFileVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizBuildProblemFile" parameterType="BizBuildProblemFile" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_problem_file
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="problemId != null">problem_id,</if>
+            <if test="auditId != null">audit_id,</if>
+            <if test="url != null">url,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="problemId != null">#{problemId},</if>
+            <if test="auditId != null">#{auditId},</if>
+            <if test="url != null">#{url},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildProblemFile" parameterType="BizBuildProblemFile">
+        update biz_build_problem_file
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="problemId != null">problem_id = #{problemId},</if>
+            <if test="auditId != null">audit_id = #{auditId},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildProblemFileById" parameterType="Long">
+        delete from biz_build_problem_file where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildProblemFileByIds" parameterType="String">
+        delete from biz_build_problem_file where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

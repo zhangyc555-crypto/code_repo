@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizTeamCaseMapper">
+
+    <resultMap type="com.soft863.biz.domain.BizTeamCase" id="BizTeamCaseResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="caseNo"    column="case_no"    />
+        <result property="caseName"    column="case_name"    />
+        <result property="views"    column="views"    />
+        <result property="shareCount"    column="share_count"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="teamId"    column="team_id"    />
+        <result property="houseType"    column="house_type"    />
+        <result property="clientId"    column="client_id"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="address"    column="address"    />
+        <result property="status"    column="status"    />
+        <result property="houseArea"    column="house_area"    />
+        <result property="fitmentType"    column="fitment_type"    />
+        <result property="fitmentStyle"    column="fitment_style"    />
+        <result property="remark"    column="remark"    />
+        <result property="clientName"    column="clientName"    />
+        <result property="phone"    column="phone"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="teamLogo"    column="team_logo"    />
+        <result property="userId"    column="user_id"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="workingYear"    column="working_year"    />
+        <result property="stage"    column="stage"    />
+        <result property="expense"    column="expense"    />
+        <result property="scheduleValue"    column="schedule_value"    />
+        <result property="projectCount"    column="project_count"    />
+        <result property="collectFlag"    column="collect_flag"    />
+        <result property="collectCount"    column="collect_count"    />
+        <result property="projectId"    column="projectId"    />
+        <result property="url"    column="url"    />
+    </resultMap>
+
+    <sql id="selectBizTeamCaseVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, case_no, views, share_count, project_code, team_id, case_name from biz_team_case
+    </sql>
+
+    <select id="selectBizTeamCaseList"  resultMap="BizTeamCaseResult">
+        <include refid="selectBizTeamCaseVo"/>
+        <where>
+            <if test="caseNo != null  and caseNo != ''"> and case_no = #{caseNo}</if>
+            <if test="views != null "> and views = #{views}</if>
+            <if test="shareCount != null "> and share_count = #{shareCount}</if>
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="teamId != null "> and team_id = #{teamId}</if>
+            <if test="caseName != null  and caseName != ''"> and case_name like concat('%', #{caseName}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectList"  resultMap="BizTeamCaseResult">
+        select
+          t1.id,
+          t1.create_time,
+          t1.create_by,
+          t1.update_time,
+          t1.update_by,
+          t1.del_flag,
+          t1.case_no,
+          t1.views,
+          t1.share_count,
+          t1.project_code,
+          t1.team_id,
+          t1.case_name,
+          t2.house_type,
+          t2.house_area,
+          t2.fitment_type,
+          t2.fitment_style,
+          t2.id as projectId,
+          t2.expense,
+          t2.url,
+          t3.team_name
+        from
+        biz_team_case t1
+        left join biz_project_info t2 on t1.project_code = t2.project_code
+        left join biz_fitment_team t3 on t1.team_id = t3.id
+        <if test="workerId != null">
+            left join biz_fitment_team_member t4 on t4.team_id = t3.id and t4.del_flag = '0'
+        </if>
+        <where>
+            and t1.del_flag = '0'
+            <if test="caseNo != null  and caseNo != ''"> and t1.case_no like concat('%', #{caseNo}, '%')</if>
+            <if test="teamId != null"> and t1.team_id=#{teamId}</if>
+            <if test="leaderId != null"> and t3.leader_id=#{leaderId}</if>
+            <if test="caseName != null  and caseName != ''"> and t1.case_name like concat('%', #{caseName}, '%')</if>
+            <if test="fitmentType != null  and fitmentType != ''"> and t2.fitment_type = #{fitmentType}</if>
+            <if test="fitmentStyle != null  and fitmentStyle != ''"> and t2.fitment_style = #{fitmentStyle}</if>
+            <if test="workerId != null"> and t4.user_id=#{workerId}</if>
+        </where>
+        order by t1.id desc
+    </select>
+
+    <select id="selectBizTeamCaseById"  resultMap="BizTeamCaseResult">
+        <include refid="selectBizTeamCaseVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectDetail"  resultMap="BizTeamCaseResult">
+        select
+            t1.id,
+            t1.create_time,
+            t1.create_by,
+            t1.update_time,
+            t1.update_by,
+            t1.del_flag,
+            t1.case_no,
+            t1.case_name,
+            t1.views,
+            t1.share_count,
+            t1.project_code,
+            t1.team_id,
+            t2.house_type,
+            t2.client_id,
+            t2.start_date,
+            t2.end_date,
+            t2.address,
+            t2.status,
+            t2.house_area,
+            t2.fitment_type,
+            t2.fitment_style,
+            t2.remark,
+            t4.nick_name as client_name,
+            t4.phone,
+            t2.user_id,
+            t5.nick_name,
+            t5.working_year,
+            t2.stage,
+            t2.expense,
+            t2.url,
+            t2.id as projectId,
+            t2.schedule_value
+        from
+            biz_team_case t1
+                left join biz_project_info t2 on t1.project_code = t2.project_code
+                left join wx_client t4 on t2.client_id = t4.id
+                left join sys_user t5 on t2.user_id = t5.user_id
+        where t1.id = #{id}
+    </select>
+
+    <insert id="insertBizTeamCase"  useGeneratedKeys="true" keyProperty="id">
+        insert into biz_team_case
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="caseNo != null">case_no,</if>
+            <if test="views != null">views,</if>
+            <if test="shareCount != null">share_count,</if>
+            <if test="projectCode != null">project_code,</if>
+            <if test="teamId != null">team_id,</if>
+            <if test="caseName != null">case_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="caseNo != null">#{caseNo},</if>
+            <if test="views != null">#{views},</if>
+            <if test="shareCount != null">#{shareCount},</if>
+            <if test="projectCode != null">#{projectCode},</if>
+            <if test="teamId != null">#{teamId},</if>
+            <if test="caseName != null">#{caseName},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBizTeamCase" >
+        update biz_team_case
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="caseNo != null">case_no = #{caseNo},</if>
+            <if test="views != null">views = #{views},</if>
+            <if test="shareCount != null">share_count = #{shareCount},</if>
+            <if test="projectCode != null">project_code = #{projectCode},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            <if test="caseName != null">case_name = #{caseName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizTeamCaseById" >
+        delete from biz_team_case where id = #{id}
+    </delete>
+
+    <delete id="deleteBizTeamCaseByIds" parameterType="String">
+        delete from biz_team_case where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCountByData" resultType="java.lang.Long">
+        select
+            count(id)
+        from biz_team_case
+        where create_time >= #{startDate} and create_time &lt; #{endDate}
+    </select>
+</mapper>

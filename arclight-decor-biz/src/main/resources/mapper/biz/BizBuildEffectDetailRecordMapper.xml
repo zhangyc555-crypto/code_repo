@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBuildEffectDetailRecordMapper">
+    
+    <resultMap type="BizBuildEffectDetailRecord" id="BizBuildEffectDetailRecordResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="type"    column="type"    />
+        <result property="effectId"    column="effect_id"    />
+        <result property="url"    column="url"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBizBuildEffectDetailRecordVo">
+        select id, create_time, create_by, update_time, update_by, del_flag, type, effect_id, url, remark from biz_build_effect_detail_record
+    </sql>
+
+    <select id="selectBizBuildEffectDetailRecordList" parameterType="BizBuildEffectDetailRecord" resultMap="BizBuildEffectDetailRecordResult">
+        <include refid="selectBizBuildEffectDetailRecordVo"/>
+        <where>  del_flag = 0
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="effectId != null "> and effect_id = #{effectId}</if>
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizBuildEffectDetailRecordById" parameterType="Long" resultMap="BizBuildEffectDetailRecordResult">
+        <include refid="selectBizBuildEffectDetailRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizBuildEffectDetailRecord" parameterType="BizBuildEffectDetailRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_build_effect_detail_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="type != null">type,</if>
+            <if test="effectId != null">effect_id,</if>
+            <if test="url != null">url,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="type != null">#{type},</if>
+            <if test="effectId != null">#{effectId},</if>
+            <if test="url != null">#{url},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizBuildEffectDetailRecord" parameterType="BizBuildEffectDetailRecord">
+        update biz_build_effect_detail_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="effectId != null">effect_id = #{effectId},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizBuildEffectDetailRecordById" parameterType="Long">
+        update biz_build_effect_detail_record set del_flag = 2 where id = #{id}
+    </delete>
+
+    <delete id="deleteBizBuildEffectDetailRecordByIds" parameterType="String">
+        update biz_build_effect_detail_record set del_flag = 2 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="deleteDetailRecordByEffectId" parameterType="Long">
+        update biz_build_effect_detail_record set del_flag = 2 where effect_id = #{effectId} and type = #{item}
+    </update>
+
+
+    <select id="getDetailRecordList" resultMap="BizBuildEffectDetailRecordResult">
+        <include refid="selectBizBuildEffectDetailRecordVo"/>
+        <where>
+            <if test="effectId != null "> and effect_id = #{effectId}</if>
+        </where>
+    </select>
+</mapper>

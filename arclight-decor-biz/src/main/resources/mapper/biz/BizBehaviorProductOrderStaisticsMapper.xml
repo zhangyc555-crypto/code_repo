@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft863.biz.mapper.BizBehaviorProductOrderStaisticsMapper">
+    
+    <resultMap type="BizBehaviorProductOrderStaistics" id="BizBehaviorProductOrderStaisticsResult">
+        <result property="id"    column="id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="orderNum"    column="order_num"    />
+    </resultMap>
+
+    <sql id="selectBizBehaviorProductOrderStaisticsVo">
+        select id, del_flag, create_by, create_time, update_by, update_time, order_num from biz_behavior_product_order_staistics
+    </sql>
+
+    <select id="selectBizBehaviorProductOrderStaisticsList" parameterType="BizBehaviorProductOrderStaistics" resultMap="BizBehaviorProductOrderStaisticsResult">
+        <include refid="selectBizBehaviorProductOrderStaisticsVo"/>
+        <where>  
+            <if test="orderNum != null "> and order_num = #{orderNum}</if>
+        </where>
+    </select>
+
+    <insert id="insertBizBehaviorProductOrderStaistics" parameterType="BizBehaviorProductOrderStaistics" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_behavior_product_order_staistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="orderNum != null">order_num,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+         </trim>
+    </insert>
+
+</mapper>
